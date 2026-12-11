@@ -48,8 +48,15 @@
   --header-height: 74px;
 }
 
-/* Theme 1: Deep Navy (Default) */
-html[data-theme="navy"] {
+/* ==========================================================================
+   Dark Mode & Theme Palettes
+   ========================================================================== */
+
+/* Dark Mode (Default: Deep Navy, also supports [data-theme="dark"] & .dark-mode) */
+html[data-theme="navy"],
+html[data-theme="dark"],
+html.dark-mode:not([data-theme="obsidian"]),
+html:not([data-theme="obsidian"]) body.dark-mode {
   color-scheme: dark;
   --bg-app: #060b16;
   --bg-app-gradient:
@@ -72,6 +79,34 @@ html[data-theme="navy"] {
   --shadow-popover: 0 22px 48px -12px rgba(2, 6, 23, 0.82);
   --focus-ring: 0 0 0 3px rgba(59, 130, 246, 0.28);
   --accent-text: #38bdf8;
+}
+
+/* System Dark Mode Fallback when no explicit data-theme is set */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) {
+    color-scheme: dark;
+    --bg-app: #060b16;
+    --bg-app-gradient:
+      radial-gradient(900px circle at 12% -6%, rgba(59, 130, 246, 0.14), transparent 55%),
+      radial-gradient(750px circle at 92% 4%, rgba(139, 92, 246, 0.12), transparent 52%),
+      linear-gradient(180deg, #060b16 0%, #091022 100%);
+    --bg-sidebar: rgba(10, 17, 34, 0.94);
+    --bg-header: rgba(8, 13, 27, 0.84);
+    --bg-surface: #0e1629;
+    --bg-surface-elevated: #141f38;
+    --bg-surface-hover: #172440;
+    --bg-input: #09101f;
+    --bg-popover: #111b31;
+    --border-subtle: rgba(148, 163, 184, 0.12);
+    --border-strong: rgba(148, 163, 184, 0.24);
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --shadow-card: 0 10px 30px -12px rgba(2, 6, 23, 0.65);
+    --shadow-popover: 0 22px 48px -12px rgba(2, 6, 23, 0.82);
+    --focus-ring: 0 0 0 3px rgba(59, 130, 246, 0.28);
+    --accent-text: #38bdf8;
+  }
 }
 
 /* Theme 2: Midnight Obsidian */
@@ -567,6 +602,19 @@ input[type="search"]::-webkit-search-cancel-button {
 
 .header-search.has-value .search-kbd {
   display: none;
+}
+
+/* Quick Dark/Light Mode Header Toggle */
+.theme-toggle-btn {
+  flex-shrink: 0;
+}
+
+html.dark-mode .theme-toggle-btn {
+  color: #fbbf24;
+}
+
+html[data-theme="light"] .theme-toggle-btn {
+  color: #4f46e5;
 }
 
 /* Notification Bell & Popover */

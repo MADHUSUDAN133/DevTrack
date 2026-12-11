@@ -17,7 +17,7 @@
 
   const VALID_STATUSES = ['To Do', 'In Progress', 'Completed'];
   const VALID_PRIORITIES = ['High', 'Medium', 'Low'];
-  const VALID_THEMES = ['navy', 'obsidian', 'light'];
+  const VALID_THEMES = ['navy', 'obsidian', 'light', 'dark'];
   const VALID_SORTS = ['newest', 'deadline', 'priority'];
 
   const PRIORITY_WEIGHT = {
@@ -43,6 +43,7 @@
     profileName: 'Developer',
     profileRole: 'Software Engineer',
     theme: 'navy',
+    lastDarkTheme: 'navy',
     deadlineAlerts: true,
     defaultSort: 'newest'
   };
@@ -97,6 +98,7 @@
     dom.headerSearchInput = document.getElementById('header-search-input');
     dom.headerSearchClear = document.getElementById('header-search-clear');
     dom.headerAddTaskBtn = document.getElementById('header-add-task-btn');
+    dom.themeToggleBtn = document.getElementById('theme-toggle-btn');
     dom.notificationBtn = document.getElementById('notification-btn');
     dom.notificationBadge = document.getElementById('notification-badge');
     dom.notificationPopover = document.getElementById('notification-popover');
@@ -447,10 +449,14 @@
         state.settings = { ...DEFAULT_SETTINGS };
         return;
       }
+      const rawTheme = VALID_THEMES.includes(parsed.theme) ? parsed.theme : DEFAULT_SETTINGS.theme;
+      const normalizedTheme = rawTheme === 'dark' ? 'navy' : rawTheme;
+      const rawLastDark = ['navy', 'obsidian'].includes(parsed.lastDarkTheme) ? parsed.lastDarkTheme : 'navy';
       state.settings = {
         profileName: String(parsed.profileName || DEFAULT_SETTINGS.profileName).trim() || DEFAULT_SETTINGS.profileName,
         profileRole: String(parsed.profileRole || DEFAULT_SETTINGS.profileRole).trim(),
-        theme: VALID_THEMES.includes(parsed.theme) ? parsed.theme : DEFAULT_SETTINGS.theme,
+        theme: normalizedTheme,
+        lastDarkTheme: normalizedTheme !== 'light' ? normalizedTheme : rawLastDark,
         deadlineAlerts: typeof parsed.deadlineAlerts === 'boolean' ? parsed.deadlineAlerts : DEFAULT_SETTINGS.deadlineAlerts,
         defaultSort: VALID_SORTS.includes(parsed.defaultSort) ? parsed.defaultSort : DEFAULT_SETTINGS.defaultSort
       };
@@ -641,8 +647,20 @@
      Theme, Header & Profile Rendering
      ------------------------------------------------------------------------ */
   function applyTheme(theme) {
-    const safeTheme = VALID_THEMES.includes(theme) ? theme : 'navy';
+    let safeTheme = VALID_THEMES.includes(theme) ? theme : 'navy';
+    if (safeTheme === 'dark') safeTheme = 'navy';
+    const isDark = safeTheme !== 'light';
+
     document.documentElement.setAttribute('data-theme', safeTheme);
+    document.documentElement.classList.toggle('dark-mode', isDark);
+    document.body.classList.toggle('dark-mode', isDark);
+
+    if (dom.themeToggleBtn) {
+      const nextLabel = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+      dom.themeToggleBtn.setAttribute('aria-label', nextLabel);
+      dom.themeToggleBtn.setAttribute('title', nextLabel);
+      dom.themeToggleBtn.innerHTML = `<i data-lucide="${isDark ? 'sun' : 'moon'}"></i>`;
+    }
 
     dom.themeOptionCards.forEach((card) => {
       const isActive = card.dataset.themeChoice === safeTheme;
@@ -1636,6 +1654,25 @@
     dom.headerAddTaskBtn.addEventListener('click', () => openTaskModal());
     dom.tasksAddBtn.addEventListener('click', () => openTaskModal());
 
+    // Header Dark / Light Mode Quick Toggle
+    if (dom.themeToggleBtn) {
+      dom.themeToggleBtn.addEventListener('click', () => {
+        const isCurrentlyLight = state.settings.theme === 'light';
+        const nextTheme = isCurrentlyLight ? (state.settings.lastDarkTheme || 'navy') : 'light';
+        state.settings.theme = nextTheme;
+        if (nextTheme !== 'light') {
+          state.settings.lastDarkTheme = nextTheme;
+        }
+        saveSettings();
+        applyTheme(nextTheme);
+        renderIcons();
+        showToast(
+          nextTheme === 'light' ? 'Switched to Light Mode.' : 'Switched to Dark Mode.',
+          'success'
+        );
+      });
+    }
+
     // Header Search (synced live with Task Workspace search)
     dom.headerSearchInput.addEventListener('input', (event) => {
       updateSearchQuery(event.target.value);
@@ -1776,8 +1813,12 @@
         const chosenTheme = card.dataset.themeChoice;
         if (!VALID_THEMES.includes(chosenTheme)) return;
         state.settings.theme = chosenTheme;
+        if (chosenTheme !== 'light') {
+          state.settings.lastDarkTheme = chosenTheme;
+        }
         saveSettings();
         applyTheme(chosenTheme);
+        renderIcons();
         showToast(`Theme switched to ${card.querySelector('strong').textContent}.`, 'success');
       });
     });
