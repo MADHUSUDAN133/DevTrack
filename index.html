@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="navy">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DevTrack – Developer Task & Progress Manager for organizing coding tasks, managing deadlines, and tracking productivity.">
+  <title>DevTrack – Developer Task & Progress Manager</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/devtrack-logo.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Mobile drawer backdrop -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-header">
+        <a href="#dashboard" class="brand" id="brand-home-link" aria-label="DevTrack Dashboard">
+          <img src="assets/images/devtrack-logo.svg" alt="DevTrack logo" class="brand-logo" width="36" height="36">
+          <div class="brand-text">
+            <span class="brand-name">DevTrack</span>
+            <span class="brand-tag">Dev Workspace</span>
+          </div>
+        </a>
+        <button id="sidebar-close-btn" class="icon-btn mobile-only" type="button" aria-label="Close navigation menu">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Workspace Sections">
+        <span class="nav-section-label">Workspace</span>
+
+        <button class="nav-item active" type="button" data-view="dashboard" aria-current="page">
+          <span class="nav-item-left">
+            <i data-lucide="layout-dashboard"></i>
+            <span>Dashboard</span>
+          </span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="all-tasks">
+          <span class="nav-item-left">
+            <i data-lucide="layers"></i>
+            <span>All Tasks</span>
+          </span>
+          <span class="nav-badge" id="nav-badge-all">0</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="my-tasks">
+          <span class="nav-item-left">
+            <i data-lucide="list-checks"></i>
+            <span>My Tasks</span>
+          </span>
+          <span class="nav-badge" id="nav-badge-active">0</span>
+        </button>
+
+        <button class="nav-item" type="button" data-view="completed">
+          <span class="nav-item-left">
+            <i data-lucide="circle-check"></i>
+            <span>Completed</span>
+          </span>
+          <span class="nav-badge" id="nav-badge-completed">0</span>
+        </button>
+
+        <span class="nav-section-label nav-section-spacer">Preferences</span>
+
+        <button class="nav-item" type="button" data-view="settings">
+          <span class="nav-item-left">
+            <i data-lucide="settings"></i>
+            <span>Settings</span>
+          </span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="sidebar-add-btn" class="btn btn-primary btn-block" type="button">
+          <i data-lucide="plus"></i>
+          <span>New Task</span>
+        </button>
+
+        <div class="sidebar-pulse-card" aria-label="Completion Pulse">
+          <div class="pulse-header">
+            <span class="pulse-label">Sprint Progress</span>
+            <span id="sidebar-progress-pct" class="pulse-value">0%</span>
+          </div>
+          <div class="mini-progress-track" aria-hidden="true">
+            <div id="sidebar-progress-fill" class="mini-progress-fill" style="width: 0%;"></div>
+          </div>
+          <p id="sidebar-progress-note" class="pulse-note">0 of 0 tasks completed</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="main-wrapper">
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <button id="mobile-menu-btn" class="icon-btn mobile-only" type="button" aria-label="Open navigation menu" aria-controls="sidebar" aria-expanded="false">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="welcome-block">
+            <h1 id="welcome-heading" class="welcome-title">Welcome back, Developer</h1>
+            <p id="current-date-display" class="welcome-date"></p>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div class="header-search" role="search">
+            <i data-lucide="search" class="search-icon" aria-hidden="true"></i>
+            <input
+              id="header-search-input"
+              type="search"
+              placeholder="Search tasks by title..."
+              aria-label="Search tasks by title"
+              autocomplete="off"
+            >
+            <button id="header-search-clear" class="search-clear-btn" type="button" aria-label="Clear search" hidden>
+              <i data-lucide="x"></i>
+            </button>
+            <kbd class="search-kbd" aria-hidden="true">Ctrl K</kbd>
+          </div>
+
+          <button id="header-add-task-btn" class="btn btn-primary header-cta" type="button">
+            <i data-lucide="plus"></i>
+            <span class="cta-label">Add Task</span>
+          </button>
+
+          <div class="notification-wrapper">
+            <button
+              id="notification-btn"
+              class="icon-btn notification-trigger"
+              type="button"
+              aria-label="View deadline notifications"
+              aria-haspopup="true"
+              aria-expanded="false"
+            >
+              <i data-lucide="bell"></i>
+              <span id="notification-badge" class="notification-badge" hidden>0</span>
+            </button>
+
+            <div id="notification-popover" class="notification-popover" role="region" aria-label="Deadline Alerts" hidden>
+              <div class="popover-header">
+                <div>
+                  <h2 class="popover-title">Deadline Alerts</h2>
+                  <p id="notification-subtitle" class="popover-subtitle">No urgent deadlines</p>
+                </div>
+                <button id="notification-close-btn" class="icon-btn icon-btn-sm" type="button" aria-label="Close notifications">
+                  <i data-lucide="x"></i>
+                </button>
+              </div>
+              <div id="notification-list" class="notification-list"></div>
+            </div>
+          </div>
+
+          <button id="header-profile-btn" class="profile-pill" type="button" title="Open profile settings" aria-label="User profile and settings">
+            <span id="profile-avatar-initials" class="profile-avatar">DV</span>
+            <span class="profile-meta">
+              <span id="profile-display-name" class="profile-name">Developer</span>
+              <span id="profile-display-role" class="profile-role">Software Engineer</span>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Viewport -->
+      <main id="main-content" class="main-content">
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view-section active" aria-labelledby="welcome-heading">
+          <!-- Urgent Deadline Warning Strip -->
+          <div id="deadline-alert-banner" class="deadline-banner" role="status" hidden>
+            <div class="deadline-banner-content">
+              <span class="deadline-banner-icon">
+                <i data-lucide="triangle-alert"></i>
+              </span>
+              <div>
+                <strong id="deadline-banner-title" class="deadline-banner-title">Attention needed</strong>
+                <p id="deadline-banner-text" class="deadline-banner-text"></p>
+              </div>
+            </div>
+            <button id="review-urgent-btn" class="btn btn-secondary btn-sm" type="button">
+              <span>Review Deadlines</span>
+              <i data-lucide="arrow-right"></i>
+            </button>
+          </div>
+
+          <!-- Statistics Cards -->
+          <section class="stats-grid" aria-label="Task Statistics">
+            <article class="stat-card">
+              <div class="stat-card-top">
+                <span class="stat-label">Total Tasks</span>
+                <span class="stat-icon stat-icon-blue">
+                  <i data-lucide="layers"></i>
+                </span>
+              </div>
+              <div class="stat-value-row">
+                <strong id="stat-total" class="stat-value">0</strong>
+                <span class="stat-meta">All tracked items</span>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-card-top">
+                <span class="stat-label">Pending Tasks</span>
+                <span class="stat-icon stat-icon-violet">
+                  <i data-lucide="clock"></i>
+                </span>
+              </div>
+              <div class="stat-value-row">
+                <strong id="stat-pending" class="stat-value">0</strong>
+                <span class="stat-meta">To Do queue</span>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-card-top">
+                <span class="stat-label">In Progress</span>
+                <span class="stat-icon stat-icon-cyan">
+                  <i data-lucide="zap"></i>
+                </span>
+              </div>
+              <div class="stat-value-row">
+                <strong id="stat-in-progress" class="stat-value">0</strong>
+                <span class="stat-meta">Active development</span>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-card-top">
+                <span class="stat-label">Completed Tasks</span>
+                <span class="stat-icon stat-icon-emerald">
+                  <i data-lucide="circle-check"></i>
+                </span>
+              </div>
+              <div class="stat-value-row">
+                <strong id="stat-completed" class="stat-value">0</strong>
+                <span class="stat-meta">Shipped &amp; done</span>
+              </div>
+            </article>
+
+            <article class="stat-card stat-card-highlight">
+              <div class="stat-card-top">
+                <span class="stat-label">Completion Rate</span>
+                <span class="stat-icon stat-icon-gradient">
+                  <i data-lucide="trending-up"></i>
+                </span>
+              </div>
+              <div class="stat-value-row">
+                <strong id="stat-completion" class="stat-value">0%</strong>
+                <span id="stat-completion-meta" class="stat-meta">Overall progress</span>
+              </div>
+            </article>
+          </section>
+
+          <!-- Progress Visualization Section -->
+          <section class="analytics-grid" aria-label="Progress Visualizations">
+            <!-- Overall Completion Progress Card -->
+            <article class="panel-card completion-card">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Overall Completion</h2>
+                  <p class="panel-subtitle">Real-time sprint completion ratio</p>
+                </div>
+                <span id="viz-completion-pill" class="badge badge-accent">0% Done</span>
+              </div>
+
+              <div class="completion-hero">
+                <div class="completion-figure">
+                  <span id="viz-completion-pct" class="completion-big-number">0%</span>
+                  <span id="viz-completion-caption" class="completion-caption">0 of 0 tasks completed</span>
+                </div>
+                <div class="progress-track-lg" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="viz-overall-progressbar">
+                  <div id="viz-overall-bar-fill" class="progress-fill-lg" style="width: 0%;"></div>
+                </div>
+              </div>
+
+              <div class="completion-footer-metrics">
+                <div class="mini-metric">
+                  <span class="mini-metric-label">Remaining</span>
+                  <strong id="viz-remaining-count" class="mini-metric-val">0</strong>
+                </div>
+                <div class="mini-metric">
+                  <span class="mini-metric-label">Due Today</span>
+                  <strong id="viz-due-today-count" class="mini-metric-val text-amber">0</strong>
+                </div>
+                <div class="mini-metric">
+                  <span class="mini-metric-label">Overdue</span>
+                  <strong id="viz-overdue-count" class="mini-metric-val text-rose">0</strong>
+                </div>
+              </div>
+            </article>
+
+            <!-- Task Distribution by Status -->
+            <article class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Status Distribution</h2>
+                  <p class="panel-subtitle">Breakdown across workflow stages</p>
+                </div>
+                <span class="panel-header-icon"><i data-lucide="chart-pie"></i></span>
+              </div>
+
+              <div class="status-viz-body">
+                <div class="donut-container" aria-hidden="true">
+                  <svg id="status-donut-svg" class="donut-svg" viewBox="0 0 120 120">
+                    <circle class="donut-track" cx="60" cy="60" r="46"></circle>
+                    <circle id="donut-seg-completed" class="donut-segment seg-completed" cx="60" cy="60" r="46" stroke-dasharray="0 289.03" stroke-dashoffset="0"></circle>
+                    <circle id="donut-seg-progress" class="donut-segment seg-progress" cx="60" cy="60" r="46" stroke-dasharray="0 289.03" stroke-dashoffset="0"></circle>
+                    <circle id="donut-seg-todo" class="donut-segment seg-todo" cx="60" cy="60" r="46" stroke-dasharray="0 289.03" stroke-dashoffset="0"></circle>
+                  </svg>
+                  <div class="donut-center">
+                    <strong id="donut-center-value">0</strong>
+                    <span>Tasks</span>
+                  </div>
+                </div>
+
+                <div class="distribution-list" id="status-distribution-list">
+                  <div class="dist-row">
+                    <div class="dist-row-head">
+                      <span class="dist-label"><span class="dot dot-violet"></span>To Do</span>
+                      <span class="dist-numbers" id="dist-todo-val">0 (0%)</span>
+                    </div>
+                    <div class="dist-bar-track"><div id="dist-todo-bar" class="dist-bar-fill fill-violet" style="width: 0%;"></div></div>
+                  </div>
+                  <div class="dist-row">
+                    <div class="dist-row-head">
+                      <span class="dist-label"><span class="dot dot-blue"></span>In Progress</span>
+                      <span class="dist-numbers" id="dist-progress-val">0 (0%)</span>
+                    </div>
+                    <div class="dist-bar-track"><div id="dist-progress-bar" class="dist-bar-fill fill-blue" style="width: 0%;"></div></div>
+                  </div>
+                  <div class="dist-row">
+                    <div class="dist-row-head">
+                      <span class="dist-label"><span class="dot dot-emerald"></span>Completed</span>
+                      <span class="dist-numbers" id="dist-completed-val">0 (0%)</span>
+                    </div>
+                    <div class="dist-bar-track"><div id="dist-completed-bar" class="dist-bar-fill fill-emerald" style="width: 0%;"></div></div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Priority Distribution -->
+            <article class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Priority Distribution</h2>
+                  <p class="panel-subtitle">Task load by urgency level</p>
+                </div>
+                <span class="panel-header-icon"><i data-lucide="chart-column"></i></span>
+              </div>
+
+              <div class="distribution-list priority-dist-list">
+                <div class="dist-row">
+                  <div class="dist-row-head">
+                    <span class="dist-label"><span class="dot dot-rose"></span>High Priority</span>
+                    <span class="dist-numbers" id="dist-high-val">0 (0%)</span>
+                  </div>
+                  <div class="dist-bar-track dist-bar-lg"><div id="dist-high-bar" class="dist-bar-fill fill-rose" style="width: 0%;"></div></div>
+                </div>
+
+                <div class="dist-row">
+                  <div class="dist-row-head">
+                    <span class="dist-label"><span class="dot dot-amber"></span>Medium Priority</span>
+                    <span class="dist-numbers" id="dist-medium-val">0 (0%)</span>
+                  </div>
+                  <div class="dist-bar-track dist-bar-lg"><div id="dist-medium-bar" class="dist-bar-fill fill-amber" style="width: 0%;"></div></div>
+                </div>
+
+                <div class="dist-row">
+                  <div class="dist-row-head">
+                    <span class="dist-label"><span class="dot dot-emerald"></span>Low Priority</span>
+                    <span class="dist-numbers" id="dist-low-val">0 (0%)</span>
+                  </div>
+                  <div class="dist-bar-track dist-bar-lg"><div id="dist-low-bar" class="dist-bar-fill fill-emerald" style="width: 0%;"></div></div>
+                </div>
+              </div>
+
+              <div class="priority-insight">
+                <i data-lucide="sparkles"></i>
+                <span id="priority-insight-text">Add tasks to analyze priority workload.</span>
+              </div>
+            </article>
+          </section>
+
+          <!-- Dashboard Focus & Quick Task Preview -->
+          <section class="dashboard-tasks-section" aria-label="Focus Tasks">
+            <div class="section-header-bar">
+              <div>
+                <h2 id="dashboard-tasks-heading" class="section-heading">Focus &amp; Active Tasks</h2>
+                <p id="dashboard-tasks-subheading" class="section-subheading">Prioritized by deadlines and urgency</p>
+              </div>
+              <div class="section-actions">
+                <div class="segmented-control" role="tablist" aria-label="Dashboard task preview filter">
+                  <button class="seg-btn active" type="button" data-dash-tab="focus" role="tab" aria-selected="true">Urgent &amp; Active</button>
+                  <button class="seg-btn" type="button" data-dash-tab="recent" role="tab" aria-selected="false">Newest</button>
+                </div>
+                <button id="dashboard-view-all-btn" class="btn btn-ghost btn-sm" type="button">
+                  <span>View All</span>
+                  <i data-lucide="chevron-right"></i>
+                </button>
+              </div>
+            </div>
+
+            <div id="dashboard-task-grid" class="task-grid"></div>
+            <div id="dashboard-empty-state" class="empty-state" hidden></div>
+          </section>
+        </section>
+
+        <!-- VIEW 2 / 3 / 4: SHARED TASKS WORKSPACE (All Tasks, My Tasks, Completed) -->
+        <section id="view-tasks" class="view-section" aria-labelledby="tasks-view-title" hidden>
+          <div class="view-header-bar">
+            <div class="view-header-info">
+              <div class="view-title-row">
+                <h2 id="tasks-view-title" class="view-title">All Tasks</h2>
+                <span id="tasks-view-count" class="count-pill">0 tasks</span>
+              </div>
+              <p id="tasks-view-subtitle" class="view-subtitle">Search, filter, prioritize, and update all tracked development tasks.</p>
+            </div>
+            <div class="view-header-actions">
+              <button id="clear-completed-btn" class="btn btn-danger-outline btn-sm" type="button" hidden>
+                <i data-lucide="trash-2"></i>
+                <span>Clear Completed</span>
+              </button>
+              <button id="tasks-add-btn" class="btn btn-primary" type="button">
+                <i data-lucide="plus"></i>
+                <span>New Task</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Search, Filter & Sort Toolbar -->
+          <div class="filter-toolbar" role="region" aria-label="Search and Filter Tasks">
+            <div class="filter-search-box">
+              <i data-lucide="search" aria-hidden="true"></i>
+              <input
+                id="filter-search-input"
+                type="search"
+                placeholder="Search by task title..."
+                aria-label="Filter tasks by title"
+                autocomplete="off"
+              >
+            </div>
+
+            <div class="filter-controls">
+              <div class="filter-field" id="filter-status-wrapper">
+                <label for="filter-status" class="sr-only">Filter by status</label>
+                <select id="filter-status" class="select-control" aria-label="Filter by status">
+                  <option value="all">All Statuses</option>
+                  <option value="To Do">To Do</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Completed">Completed</option>
+                </select>
+              </div>
+
+              <div class="filter-field">
+                <label for="filter-priority" class="sr-only">Filter by priority</label>
+                <select id="filter-priority" class="select-control" aria-label="Filter by priority">
+                  <option value="all">All Priorities</option>
+                  <option value="High">High Priority</option>
+                  <option value="Medium">Medium Priority</option>
+                  <option value="Low">Low Priority</option>
+                </select>
+              </div>
+
+              <div class="filter-field">
+                <label for="filter-category" class="sr-only">Filter by category</label>
+                <select id="filter-category" class="select-control" aria-label="Filter by category">
+                  <option value="all">All Categories</option>
+                </select>
+              </div>
+
+              <div class="filter-field">
+                <label for="filter-sort" class="sr-only">Sort tasks</label>
+                <select id="filter-sort" class="select-control" aria-label="Sort tasks">
+                  <option value="newest">Sort: Newest First</option>
+                  <option value="deadline">Sort: Earliest Deadline</option>
+                  <option value="priority">Sort: Highest Priority</option>
+                </select>
+              </div>
+
+              <button id="reset-filters-btn" class="btn btn-ghost btn-sm" type="button" title="Reset all filters">
+                <i data-lucide="rotate-ccw"></i>
+                <span>Reset</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="tasks-grid" class="task-grid"></div>
+          <div id="tasks-empty-state" class="empty-state" hidden></div>
+        </section>
+
+        <!-- VIEW 5: SETTINGS -->
+        <section id="view-settings" class="view-section" aria-labelledby="settings-view-title" hidden>
+          <div class="view-header-bar">
+            <div class="view-header-info">
+              <h2 id="settings-view-title" class="view-title">Workspace Settings</h2>
+              <p class="view-subtitle">Customize your developer profile, visual theme, workflow preferences, and local data.</p>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <!-- Developer Profile -->
+            <article class="panel-card settings-card">
+              <div class="settings-card-header">
+                <span class="settings-icon"><i data-lucide="user"></i></span>
+                <div>
+                  <h3 class="panel-title">Developer Profile</h3>
+                  <p class="panel-subtitle">Displayed in your dashboard header and workspace</p>
+                </div>
+              </div>
+
+              <form id="settings-profile-form" class="settings-form" novalidate>
+                <div class="form-group">
+                  <label for="settings-name" class="form-label">Display Name <span class="req">*</span></label>
+                  <input id="settings-name" type="text" class="form-control" maxlength="40" placeholder="e.g., Alex Mercer" required>
+                  <p id="error-settings-name" class="form-error" hidden></p>
+                </div>
+
+                <div class="form-group">
+                  <label for="settings-role" class="form-label">Role / Title</label>
+                  <input id="settings-role" type="text" class="form-control" maxlength="50" placeholder="e.g., Full-Stack Developer">
+                </div>
+
+                <div class="settings-form-actions">
+                  <button type="submit" class="btn btn-primary">Save Profile</button>
+                </div>
+              </form>
+            </article>
+
+            <!-- Theme Preference -->
+            <article class="panel-card settings-card">
+              <div class="settings-card-header">
+                <span class="settings-icon"><i data-lucide="palette"></i></span>
+                <div>
+                  <h3 class="panel-title">Theme Preference</h3>
+                  <p class="panel-subtitle">Choose your preferred DevTrack surface palette</p>
+                </div>
+              </div>
+
+              <div class="theme-options" role="radiogroup" aria-label="Theme preference">
+                <button type="button" class="theme-option-card active" data-theme-choice="navy" role="radio" aria-checked="true">
+                  <div class="theme-swatch swatch-navy" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                  </div>
+                  <div class="theme-info">
+                    <strong>Deep Navy</strong>
+                    <span>Signature dark blue &amp; violet SaaS theme</span>
+                  </div>
+                  <i data-lucide="check" class="theme-check"></i>
+                </button>
+
+                <button type="button" class="theme-option-card" data-theme-choice="obsidian" role="radio" aria-checked="false">
+                  <div class="theme-swatch swatch-obsidian" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                  </div>
+                  <div class="theme-info">
+                    <strong>Midnight Obsidian</strong>
+                    <span>High-contrast ultra-dark coding focus</span>
+                  </div>
+                  <i data-lucide="check" class="theme-check"></i>
+                </button>
+
+                <button type="button" class="theme-option-card" data-theme-choice="light" role="radio" aria-checked="false">
+                  <div class="theme-swatch swatch-light" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                  </div>
+                  <div class="theme-info">
+                    <strong>Slate Light</strong>
+                    <span>Crisp daylight interface for bright rooms</span>
+                  </div>
+                  <i data-lucide="check" class="theme-check"></i>
+                </button>
+              </div>
+            </article>
+
+            <!-- Workflow & Deadline Alerts -->
+            <article class="panel-card settings-card">
+              <div class="settings-card-header">
+                <span class="settings-icon"><i data-lucide="sliders-horizontal"></i></span>
+                <div>
+                  <h3 class="panel-title">Workflow &amp; Alerts</h3>
+                  <p class="panel-subtitle">Configure deadline indicators and task ordering</p>
+                </div>
+              </div>
+
+              <div class="settings-stack">
+                <label class="toggle-row" for="setting-deadline-alerts">
+                  <div>
+                    <strong class="toggle-title">Deadline Warning Banner</strong>
+                    <p class="toggle-desc">Show overdue and due-today alert banner on the dashboard</p>
+                  </div>
+                  <input id="setting-deadline-alerts" type="checkbox" class="toggle-input" checked>
+                  <span class="toggle-switch" aria-hidden="true"></span>
+                </label>
+
+                <div class="form-group">
+                  <label for="setting-default-sort" class="form-label">Default Task Sort Order</label>
+                  <select id="setting-default-sort" class="form-control">
+                    <option value="newest">Newest First</option>
+                    <option value="deadline">Earliest Deadline</option>
+                    <option value="priority">Highest Priority</option>
+                  </select>
+                </div>
+              </div>
+            </article>
+
+            <!-- Data & Storage -->
+            <article class="panel-card settings-card">
+              <div class="settings-card-header">
+                <span class="settings-icon"><i data-lucide="database"></i></span>
+                <div>
+                  <h3 class="panel-title">Local Storage &amp; Data</h3>
+                  <p class="panel-subtitle">All data persists locally in your browser</p>
+                </div>
+              </div>
+
+              <div class="storage-summary-box">
+                <p id="settings-storage-summary" class="storage-summary-text">0 tasks stored locally in Browser LocalStorage.</p>
+                <p class="storage-summary-note">Deleting all tasks keeps your workspace empty across refreshes until you add new tasks or manually restore sample data.</p>
+              </div>
+
+              <div class="data-actions-row">
+                <button id="export-tasks-btn" class="btn btn-secondary" type="button">
+                  <i data-lucide="download"></i>
+                  <span>Export JSON</span>
+                </button>
+                <button id="restore-sample-btn" class="btn btn-secondary" type="button">
+                  <i data-lucide="rotate-ccw"></i>
+                  <span>Restore Sample Tasks</span>
+                </button>
+                <button id="delete-all-btn" class="btn btn-danger" type="button">
+                  <i data-lucide="trash-2"></i>
+                  <span>Delete All Tasks</span>
+                </button>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Task Modal -->
+  <div id="task-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="task-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="task-modal-title" class="modal-title">Create New Task</h2>
+          <p class="modal-subtitle">Track coding work, milestones, and deadlines.</p>
+        </div>
+        <button id="task-modal-close" class="icon-btn" type="button" aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <form id="task-form" class="modal-form" novalidate>
+        <input type="hidden" id="task-id">
+
+        <div class="form-group">
+          <label for="task-title" class="form-label">Task Title <span class="req">*</span></label>
+          <input
+            id="task-title"
+            type="text"
+            class="form-control"
+            placeholder="e.g., Implement OAuth2 token refresh middleware"
+            maxlength="120"
+            required
+          >
+          <p id="error-task-title" class="form-error" hidden></p>
+        </div>
+
+        <div class="form-group">
+          <label for="task-description" class="form-label">Description</label>
+          <textarea
+            id="task-description"
+            class="form-control form-textarea"
+            rows="3"
+            maxlength="600"
+            placeholder="Add implementation notes, acceptance criteria, or links..."
+          ></textarea>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="task-category" class="form-label">Category <span class="req">*</span></label>
+            <select id="task-category" class="form-control" required>
+              <option value="Frontend">Frontend</option>
+              <option value="Backend">Backend</option>
+              <option value="DSA & Practice">DSA &amp; Practice</option>
+              <option value="Bug Fix">Bug Fix</option>
+              <option value="Database">Database</option>
+              <option value="Documentation">Documentation</option>
+              <option value="Presentation">Presentation</option>
+              <option value="DevOps">DevOps</option>
+              <option value="Testing">Testing</option>
+              <option value="General">General</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="task-priority" class="form-label">Priority <span class="req">*</span></label>
+            <select id="task-priority" class="form-control" required>
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="task-status" class="form-label">Status <span class="req">*</span></label>
+            <select id="task-status" class="form-control" required>
+              <option value="To Do">To Do</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="task-start-date" class="form-label">Start Date</label>
+            <input id="task-start-date" type="date" class="form-control">
+            <p id="error-task-start-date" class="form-error" hidden></p>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="task-due-date" class="form-label">Due Date <span class="req">*</span></label>
+          <input id="task-due-date" type="date" class="form-control" required>
+          <p id="error-task-due-date" class="form-error" hidden></p>
+        </div>
+
+        <div class="modal-footer">
+          <button id="task-modal-cancel" type="button" class="btn btn-ghost">Cancel</button>
+          <button id="task-submit-btn" type="submit" class="btn btn-primary">Create Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Dialog Modal -->
+  <div id="confirm-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+    <div class="modal-card modal-card-sm">
+      <div class="confirm-body">
+        <div id="confirm-icon-wrap" class="confirm-icon confirm-icon-danger">
+          <i data-lucide="triangle-alert"></i>
+        </div>
+        <h2 id="confirm-title" class="confirm-title">Delete Task?</h2>
+        <p id="confirm-message" class="confirm-message">This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer modal-footer-center">
+        <button id="confirm-cancel-btn" type="button" class="btn btn-ghost">Cancel</button>
+        <button id="confirm-ok-btn" type="button" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Region -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Lucide Icons CDN + App Logic -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="script.js"></script>
+</body>
+</html>
