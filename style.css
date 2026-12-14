@@ -2296,6 +2296,115 @@ html[data-theme="light"] .status-select[data-status="Completed"] {
 }
 
 /* ==========================================================================
+   Quick Command Palette
+   ========================================================================== */
+.command-modal-card {
+  max-width: 520px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.command-search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.command-search-row svg {
+  width: 18px;
+  height: 18px;
+  color: var(--accent-text);
+  flex-shrink: 0;
+}
+
+.command-search-row input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 0.94rem;
+  color: var(--text-primary);
+  outline: none;
+}
+
+.command-search-row input::placeholder {
+  color: var(--text-muted);
+}
+
+.command-esc-kbd {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.command-list {
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.command-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+}
+
+.command-item:hover,
+.command-item.is-selected {
+  background: var(--accent-gradient-soft);
+  border-color: rgba(99, 102, 241, 0.34);
+  color: var(--text-primary);
+}
+
+.command-item-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.87rem;
+  font-weight: 500;
+}
+
+.command-item-left svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent-text);
+}
+
+.command-item-kbd {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.command-empty {
+  padding: 22px 14px;
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
    Empty State
    ========================================================================== */
 .empty-state {

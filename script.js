@@ -79,6 +79,7 @@
     lastFocusedElement: null,
     modalSubtasks: [],
     pendingImportedTasks: [],
+    commandSelectedIndex: 0,
     focusTimer: {
       mode: 'focus',
       remainingSeconds: FOCUS_DURATIONS.focus,
@@ -131,6 +132,7 @@
     dom.headerSearchInput = document.getElementById('header-search-input');
     dom.headerSearchClear = document.getElementById('header-search-clear');
     dom.headerAddTaskBtn = document.getElementById('header-add-task-btn');
+    dom.commandPaletteBtn = document.getElementById('command-palette-btn');
     dom.themeToggleBtn = document.getElementById('theme-toggle-btn');
     dom.notificationBtn = document.getElementById('notification-btn');
     dom.notificationBadge = document.getElementById('notification-badge');
@@ -267,6 +269,11 @@
     dom.importCancelBtn = document.getElementById('import-cancel-btn');
     dom.importReplaceBtn = document.getElementById('import-replace-btn');
     dom.importMergeBtn = document.getElementById('import-merge-btn');
+
+    // Command Palette Elements
+    dom.commandModal = document.getElementById('command-modal');
+    dom.commandInput = document.getElementById('command-input');
+    dom.commandList = document.getElementById('command-list');
 
     // Toast Container
     dom.toastContainer = document.getElementById('toast-container');
@@ -2144,6 +2151,169 @@
   }
 
   /* ------------------------------------------------------------------------
+     Quick Command Palette (Ctrl+Shift+P)
+     ------------------------------------------------------------------------ */
+  function getPaletteCommands() {
+    const isLight = state.settings.theme === 'light';
+    const isBoard = state.settings.taskLayout === 'board';
+
+    return [
+      {
+        id: 'new-task',
+        label: 'Create New Task',
+        icon: 'plus',
+        hint: 'Modal',
+        run: () => openTaskModal()
+      },
+      {
+        id: 'nav-dashboard',
+        label: 'Go to Dashboard',
+        icon: 'layout-dashboard',
+        hint: 'View',
+        run: () => switchView('dashboard')
+      },
+      {
+        id: 'nav-all-tasks',
+        label: 'Go to All Tasks',
+        icon: 'layers',
+        hint: 'View',
+        run: () => switchView('all-tasks')
+      },
+      {
+        id: 'nav-my-tasks',
+        label: 'Go to My Tasks',
+        icon: 'list-checks',
+        hint: 'View',
+        run: () => switchView('my-tasks')
+      },
+      {
+        id: 'nav-completed',
+        label: 'Go to Completed Tasks',
+        icon: 'circle-check',
+        hint: 'View',
+        run: () => switchView('completed')
+      },
+      {
+        id: 'nav-settings',
+        label: 'Open Workspace Settings',
+        icon: 'settings',
+        hint: 'View',
+        run: () => switchView('settings')
+      },
+      {
+        id: 'toggle-layout',
+        label: isBoard ? 'Switch Tasks to Grid View' : 'Switch Tasks to Kanban Board',
+        icon: isBoard ? 'layout-grid' : 'columns-3',
+        hint: 'Layout',
+        run: () => {
+          state.settings.taskLayout = isBoard ? 'grid' : 'board';
+          saveSettings();
+          if (!['all-tasks', 'my-tasks'].includes(state.activeView)) {
+            switchView('all-tasks');
+          } else {
+            renderApp();
+          }
+          showToast(`Switched to ${state.settings.taskLayout === 'board' ? 'Kanban Board' : 'Grid'} view.`, 'info');
+        }
+      },
+      {
+        id: 'toggle-theme',
+        label: isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode',
+        icon: isLight ? 'moon' : 'sun',
+        hint: 'Theme',
+        run: () => {
+          if (dom.themeToggleBtn) dom.themeToggleBtn.click();
+        }
+      },
+      {
+        id: 'toggle-focus',
+        label: state.focusTimer.isRunning ? 'Pause Focus Timer' : 'Start Focus Timer (25m)',
+        icon: 'timer',
+        hint: 'Timer',
+        run: () => toggleFocusTimer()
+      },
+      {
+        id: 'export-json',
+        label: 'Export Tasks Backup (JSON)',
+        icon: 'download',
+        hint: 'Data',
+        run: () => exportTasksJSON()
+      }
+    ];
+  }
+
+  function getFilteredPaletteCommands() {
+    const q = (dom.commandInput ? dom.commandInput.value : '').trim().toLowerCase();
+    const commands = getPaletteCommands();
+    if (!q) return commands;
+    return commands.filter((cmd) => cmd.label.toLowerCase().includes(q) || cmd.hint.toLowerCase().includes(q));
+  }
+
+  function renderCommandPaletteList() {
+    if (!dom.commandList) return;
+    const items = getFilteredPaletteCommands();
+    if (items.length === 0) {
+      dom.commandList.innerHTML = '<div class="command-empty">No matching commands found.</div>';
+      return;
+    }
+
+    if (state.commandSelectedIndex >= items.length) {
+      state.commandSelectedIndex = 0;
+    }
+
+    dom.commandList.innerHTML = items
+      .map((cmd, idx) => {
+        const selectedClass = idx === state.commandSelectedIndex ? 'is-selected' : '';
+        return `
+          <button
+            type="button"
+            class="command-item ${selectedClass}"
+            data-command-id="${escapeHTML(cmd.id)}"
+            role="option"
+            aria-selected="${String(idx === state.commandSelectedIndex)}"
+          >
+            <span class="command-item-left">
+              <i data-lucide="${escapeHTML(cmd.icon)}"></i>
+              <span>${escapeHTML(cmd.label)}</span>
+            </span>
+            <span class="command-item-kbd">${escapeHTML(cmd.hint)}</span>
+          </button>
+        `;
+      })
+      .join('');
+
+    renderIcons();
+  }
+
+  function openCommandPalette() {
+    if (!dom.commandModal) return;
+    state.lastFocusedElement = document.activeElement;
+    state.commandSelectedIndex = 0;
+    dom.commandInput.value = '';
+    closeNotificationPopover();
+    renderCommandPaletteList();
+    dom.commandModal.hidden = false;
+    dom.commandInput.focus();
+  }
+
+  function closeCommandPalette() {
+    if (!dom.commandModal) return;
+    dom.commandModal.hidden = true;
+    if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === 'function') {
+      state.lastFocusedElement.focus();
+      state.lastFocusedElement = null;
+    }
+  }
+
+  function executeCommandById(commandId) {
+    const cmd = getPaletteCommands().find((item) => item.id === commandId);
+    closeCommandPalette();
+    if (cmd && typeof cmd.run === 'function') {
+      cmd.run();
+    }
+  }
+
+  /* ------------------------------------------------------------------------
      Toast Notifications
      ------------------------------------------------------------------------ */
   function showToast(message, type = 'success') {
@@ -2632,10 +2802,49 @@
       if (event.target === dom.confirmModal) closeConfirmDialog();
     });
 
+    // Command Palette Events
+    if (dom.commandPaletteBtn) {
+      dom.commandPaletteBtn.addEventListener('click', openCommandPalette);
+    }
+    if (dom.commandModal) {
+      dom.commandModal.addEventListener('click', (event) => {
+        if (event.target === dom.commandModal) closeCommandPalette();
+      });
+      dom.commandInput.addEventListener('input', () => {
+        state.commandSelectedIndex = 0;
+        renderCommandPaletteList();
+      });
+      dom.commandInput.addEventListener('keydown', (event) => {
+        const items = getFilteredPaletteCommands();
+        if (items.length === 0) return;
+
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          state.commandSelectedIndex = (state.commandSelectedIndex + 1) % items.length;
+          renderCommandPaletteList();
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          state.commandSelectedIndex = (state.commandSelectedIndex - 1 + items.length) % items.length;
+          renderCommandPaletteList();
+        } else if (event.key === 'Enter') {
+          event.preventDefault();
+          const chosen = items[state.commandSelectedIndex];
+          if (chosen) executeCommandById(chosen.id);
+        }
+      });
+      dom.commandList.addEventListener('click', (event) => {
+        const btn = event.target.closest('.command-item[data-command-id]');
+        if (!btn) return;
+        executeCommandById(btn.dataset.commandId);
+      });
+    }
+
     // Global Keyboard Shortcuts
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
-        if (!dom.importModal.hidden) {
+        if (dom.commandModal && !dom.commandModal.hidden) {
+          closeCommandPalette();
+        } else if (!dom.importModal.hidden) {
           closeImportModal();
         } else if (!dom.confirmModal.hidden) {
           closeConfirmDialog();
@@ -2646,6 +2855,9 @@
         } else if (dom.sidebar.classList.contains('open')) {
           closeMobileSidebar();
         }
+      } else if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'p') {
+        event.preventDefault();
+        openCommandPalette();
       } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         dom.headerSearchInput.focus();
