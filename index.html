@@ -103,7 +103,7 @@
           <div class="focus-timer-controls">
             <strong id="focus-timer-display" class="focus-timer-display">25:00</strong>
             <div class="focus-btn-group">
-              <button id="focus-toggle-btn" class="icon-btn icon-btn-sm focus-play-btn" type="button" aria-label="Start focus timer" title="Start timer">
+              <button id="focus-toggle-btn" class="icon-btn icon-btn-sm focus-play-btn" type="button" aria-label="Start focus timer" aria-keyshortcuts="Alt+T" title="Start timer (Alt+T)">
                 <i data-lucide="play"></i>
               </button>
               <button id="focus-reset-btn" class="icon-btn icon-btn-sm" type="button" aria-label="Reset focus timer" title="Reset timer">
@@ -148,6 +148,7 @@
               type="search"
               placeholder="Search tasks by title..."
               aria-label="Search tasks by title"
+              aria-keyshortcuts="Control+K"
               autocomplete="off"
             >
             <button id="header-search-clear" class="search-clear-btn" type="button" aria-label="Clear search" hidden>
@@ -156,7 +157,7 @@
             <kbd class="search-kbd" aria-hidden="true">Ctrl K</kbd>
           </div>
 
-          <button id="header-add-task-btn" class="btn btn-primary header-cta" type="button">
+          <button id="header-add-task-btn" class="btn btn-primary header-cta" type="button" aria-keyshortcuts="Alt+N" title="Add new task (Alt+N)">
             <i data-lucide="plus"></i>
             <span class="cta-label">Add Task</span>
           </button>
@@ -178,6 +179,7 @@
             class="icon-btn"
             type="button"
             aria-label="Open Command Palette (Ctrl+Shift+P)"
+            aria-keyshortcuts="Control+Shift+P"
             title="Command Palette (Ctrl+Shift+P)"
           >
             <i data-lucide="terminal"></i>
@@ -188,6 +190,7 @@
             class="icon-btn theme-toggle-btn"
             type="button"
             aria-label="Switch to Light Mode"
+            aria-keyshortcuts="Alt+D"
             title="Switch to Light Mode"
           >
             <i data-lucide="sun"></i>
