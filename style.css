@@ -3163,3 +3163,57 @@ html[data-theme="light"] .status-select[data-status="Completed"] {
     max-width: none;
   }
 }
+
+/* ==========================================================================
+   Keyboard Focus Accessibility & Print Stylesheet
+   ========================================================================== */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .sidebar,
+  .sidebar-backdrop,
+  .top-header .header-right,
+  #mobile-menu-btn,
+  .filter-toolbar,
+  .view-header-actions,
+  .section-actions,
+  .task-card-actions,
+  .kanban-add-btn,
+  .modal-overlay,
+  .toast-container {
+    display: none !important;
+  }
+
+  .main-content {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .stat-card,
+  .panel-card,
+  .task-card,
+  .kanban-column {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}
