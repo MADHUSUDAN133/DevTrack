@@ -12,13 +12,21 @@
   const STORAGE_KEYS = {
     TASKS: 'devtrack_tasks_v1',
     INITIALIZED: 'devtrack_initialized_v1',
-    SETTINGS: 'devtrack_settings_v1'
+    SETTINGS: 'devtrack_settings_v1',
+    FOCUS: 'devtrack_focus_v1'
+  };
+
+  const DEFAULT_DOCUMENT_TITLE = 'DevTrack – Developer Task & Progress Manager';
+  const FOCUS_DURATIONS = {
+    focus: 25 * 60,
+    break: 5 * 60
   };
 
   const VALID_STATUSES = ['To Do', 'In Progress', 'Completed'];
   const VALID_PRIORITIES = ['High', 'Medium', 'Low'];
   const VALID_THEMES = ['navy', 'obsidian', 'light', 'dark'];
   const VALID_SORTS = ['newest', 'deadline', 'priority'];
+  const VALID_LAYOUTS = ['grid', 'board'];
 
   const PRIORITY_WEIGHT = {
     High: 3,
@@ -45,7 +53,8 @@
     theme: 'navy',
     lastDarkTheme: 'navy',
     deadlineAlerts: true,
-    defaultSort: 'newest'
+    defaultSort: 'newest',
+    taskLayout: 'grid'
   };
 
   const DONUT_RADIUS = 46;
@@ -67,7 +76,19 @@
       sort: 'newest'
     },
     confirmCallback: null,
-    lastFocusedElement: null
+    lastFocusedElement: null,
+    modalSubtasks: [],
+    pendingImportedTasks: [],
+    focusTimer: {
+      mode: 'focus',
+      remainingSeconds: FOCUS_DURATIONS.focus,
+      isRunning: false,
+      endTimestamp: null,
+      attachedTaskId: null,
+      completedToday: 0,
+      sessionsDate: ''
+    },
+    focusIntervalId: null
   };
 
   /* ------------------------------------------------------------------------
@@ -90,6 +111,18 @@
     dom.sidebarProgressPct = document.getElementById('sidebar-progress-pct');
     dom.sidebarProgressFill = document.getElementById('sidebar-progress-fill');
     dom.sidebarProgressNote = document.getElementById('sidebar-progress-note');
+
+    // Focus Timer Elements
+    dom.sidebarFocusCard = document.querySelector('.sidebar-focus-card');
+    dom.focusSessionsPill = document.getElementById('focus-sessions-pill');
+    dom.focusModeBtns = document.querySelectorAll('.focus-mode-btn[data-focus-mode]');
+    dom.focusTaskLabel = document.getElementById('focus-task-label');
+    dom.focusDetachBtn = document.getElementById('focus-detach-btn');
+    dom.focusTimerDisplay = document.getElementById('focus-timer-display');
+    dom.focusToggleBtn = document.getElementById('focus-toggle-btn');
+    dom.focusResetBtn = document.getElementById('focus-reset-btn');
+    dom.headerFocusPill = document.getElementById('header-focus-pill');
+    dom.headerFocusTime = document.getElementById('header-focus-time');
 
     // Header
     dom.welcomeHeading = document.getElementById('welcome-heading');
@@ -169,6 +202,8 @@
     dom.tasksViewCount = document.getElementById('tasks-view-count');
     dom.tasksViewSubtitle = document.getElementById('tasks-view-subtitle');
     dom.clearCompletedBtn = document.getElementById('clear-completed-btn');
+    dom.tasksLayoutToggle = document.getElementById('tasks-layout-toggle');
+    dom.tasksLayoutButtons = document.querySelectorAll('#tasks-layout-toggle [data-layout-mode]');
     dom.tasksAddBtn = document.getElementById('tasks-add-btn');
     dom.filterSearchInput = document.getElementById('filter-search-input');
     dom.filterStatusWrapper = document.getElementById('filter-status-wrapper');
@@ -178,6 +213,7 @@
     dom.filterSort = document.getElementById('filter-sort');
     dom.resetFiltersBtn = document.getElementById('reset-filters-btn');
     dom.tasksGrid = document.getElementById('tasks-grid');
+    dom.tasksKanban = document.getElementById('tasks-kanban');
     dom.tasksEmptyState = document.getElementById('tasks-empty-state');
 
     // Settings View Elements
@@ -190,6 +226,8 @@
     dom.settingDefaultSort = document.getElementById('setting-default-sort');
     dom.settingsStorageSummary = document.getElementById('settings-storage-summary');
     dom.exportTasksBtn = document.getElementById('export-tasks-btn');
+    dom.importTasksBtn = document.getElementById('import-tasks-btn');
+    dom.importFileInput = document.getElementById('import-file-input');
     dom.restoreSampleBtn = document.getElementById('restore-sample-btn');
     dom.deleteAllBtn = document.getElementById('delete-all-btn');
 
@@ -207,6 +245,9 @@
     dom.taskStatusInput = document.getElementById('task-status');
     dom.taskStartDateInput = document.getElementById('task-start-date');
     dom.taskDueDateInput = document.getElementById('task-due-date');
+    dom.subtaskNewInput = document.getElementById('subtask-new-input');
+    dom.subtaskAddBtn = document.getElementById('subtask-add-btn');
+    dom.subtaskEditorList = document.getElementById('subtask-editor-list');
     dom.taskSubmitBtn = document.getElementById('task-submit-btn');
     dom.errorTaskTitle = document.getElementById('error-task-title');
     dom.errorTaskStartDate = document.getElementById('error-task-start-date');
@@ -219,6 +260,13 @@
     dom.confirmMessage = document.getElementById('confirm-message');
     dom.confirmCancelBtn = document.getElementById('confirm-cancel-btn');
     dom.confirmOkBtn = document.getElementById('confirm-ok-btn');
+
+    // Import Modal Elements
+    dom.importModal = document.getElementById('import-modal');
+    dom.importSummaryText = document.getElementById('import-summary-text');
+    dom.importCancelBtn = document.getElementById('import-cancel-btn');
+    dom.importReplaceBtn = document.getElementById('import-replace-btn');
+    dom.importMergeBtn = document.getElementById('import-merge-btn');
 
     // Toast Container
     dom.toastContainer = document.getElementById('toast-container');
@@ -320,6 +368,10 @@
     return `task_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
   }
 
+  function generateSubtaskId() {
+    return `sub_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+  }
+
   function renderIcons() {
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
       window.lucide.createIcons();
@@ -343,6 +395,11 @@
         status: 'In Progress',
         startDate: addDaysToLocalDate(now, -3),
         dueDate: getLocalDateString(now),
+        subtasks: [
+          { id: 'sub_dsa_1', title: 'Solve 5 Tree & BST problems', completed: true },
+          { id: 'sub_dsa_2', title: 'Practice Graph BFS / DFS patterns', completed: true },
+          { id: 'sub_dsa_3', title: 'Review 5 Dynamic Programming notes', completed: false }
+        ],
         createdAt: nowMs - 60000,
         updatedAt: nowMs - 60000
       },
@@ -355,6 +412,10 @@
         status: 'To Do',
         startDate: addDaysToLocalDate(now, -1),
         dueDate: addDaysToLocalDate(now, 3),
+        subtasks: [
+          { id: 'sub_ai_1', title: 'Design streaming SSE endpoint contract', completed: false },
+          { id: 'sub_ai_2', title: 'Add prompt rate-limiting middleware', completed: false }
+        ],
         createdAt: nowMs - 120000,
         updatedAt: nowMs - 120000
       },
@@ -391,6 +452,10 @@
         status: 'In Progress',
         startDate: addDaysToLocalDate(now, -2),
         dueDate: addDaysToLocalDate(now, 5),
+        subtasks: [
+          { id: 'sub_pres_1', title: 'Outline architecture slides', completed: true },
+          { id: 'sub_pres_2', title: 'Record backup live demo clip', completed: false }
+        ],
         createdAt: nowMs - 300000,
         updatedAt: nowMs - 300000
       },
@@ -412,6 +477,22 @@
   /* ------------------------------------------------------------------------
      LocalStorage Persistence
      ------------------------------------------------------------------------ */
+  function normalizeSubtasks(rawSubtasks) {
+    if (!Array.isArray(rawSubtasks)) return [];
+    return rawSubtasks
+      .map((item) => {
+        if (!item || typeof item !== 'object') return null;
+        const title = String(item.title || '').trim();
+        if (!title) return null;
+        return {
+          id: String(item.id || generateSubtaskId()),
+          title: title.slice(0, 100),
+          completed: Boolean(item.completed)
+        };
+      })
+      .filter(Boolean);
+  }
+
   function normalizeTask(raw) {
     if (!raw || typeof raw !== 'object') return null;
     const title = String(raw.title || '').trim();
@@ -432,6 +513,7 @@
       status,
       startDate,
       dueDate,
+      subtasks: normalizeSubtasks(raw.subtasks),
       createdAt: Number.isFinite(Number(raw.createdAt)) ? Number(raw.createdAt) : Date.now(),
       updatedAt: Number.isFinite(Number(raw.updatedAt)) ? Number(raw.updatedAt) : Date.now()
     };
@@ -458,7 +540,8 @@
         theme: normalizedTheme,
         lastDarkTheme: normalizedTheme !== 'light' ? normalizedTheme : rawLastDark,
         deadlineAlerts: typeof parsed.deadlineAlerts === 'boolean' ? parsed.deadlineAlerts : DEFAULT_SETTINGS.deadlineAlerts,
-        defaultSort: VALID_SORTS.includes(parsed.defaultSort) ? parsed.defaultSort : DEFAULT_SETTINGS.defaultSort
+        defaultSort: VALID_SORTS.includes(parsed.defaultSort) ? parsed.defaultSort : DEFAULT_SETTINGS.defaultSort,
+        taskLayout: VALID_LAYOUTS.includes(parsed.taskLayout) ? parsed.taskLayout : DEFAULT_SETTINGS.taskLayout
       };
     } catch (error) {
       console.warn('Could not read DevTrack settings from LocalStorage:', error);
@@ -737,7 +820,51 @@
   /* ------------------------------------------------------------------------
      Task Card & Empty State Builders
      ------------------------------------------------------------------------ */
-  function buildTaskCardHTML(task) {
+  function buildSubtasksCardHTML(task) {
+    const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
+    if (subtasks.length === 0) return '';
+
+    const doneCount = subtasks.filter((s) => s.completed).length;
+    const pct = Math.round((doneCount / subtasks.length) * 100);
+    const allDone = doneCount === subtasks.length;
+
+    const itemsHTML = subtasks
+      .map((sub) => {
+        const checkedAttr = sub.completed ? 'checked' : '';
+        const doneClass = sub.completed ? 'is-done' : '';
+        return `
+          <label class="task-subtask-item ${doneClass}">
+            <input
+              type="checkbox"
+              data-action="toggle-subtask"
+              data-task-id="${escapeHTML(task.id)}"
+              data-subtask-id="${escapeHTML(sub.id)}"
+              ${checkedAttr}
+            >
+            <span>${escapeHTML(sub.title)}</span>
+          </label>
+        `;
+      })
+      .join('');
+
+    return `
+      <div class="task-subtasks-box">
+        <div class="subtasks-box-head">
+          <span>Subtasks</span>
+          <span class="subtasks-count ${allDone ? 'all-done' : ''}">${doneCount}/${subtasks.length}</span>
+        </div>
+        <div class="subtask-progress-track" aria-hidden="true">
+          <div class="subtask-progress-fill ${allDone ? 'all-done' : ''}" style="width: ${pct}%;"></div>
+        </div>
+        <div class="task-subtask-list">
+          ${itemsHTML}
+        </div>
+      </div>
+    `;
+  }
+
+  function buildTaskCardHTML(task, options = {}) {
+    const draggable = Boolean(options.draggable);
     const deadline = getDeadlineInfo(task);
     const priorityClass = `priority-${task.priority.toLowerCase()}`;
 
@@ -776,8 +903,26 @@
       ? `<span class="date-chip" title="Start date"><i data-lucide="play"></i>Start: ${escapeHTML(formatDisplayDate(task.startDate))}</span>`
       : '<span class="date-chip">Start: —</span>';
 
+    const subtasksHTML = buildSubtasksCardHTML(task);
+    const isFocusing =
+      state.focusTimer.attachedTaskId === task.id &&
+      (state.focusTimer.isRunning || state.focusTimer.remainingSeconds < FOCUS_DURATIONS.focus);
+    const focusBtnHTML =
+      task.status !== 'Completed'
+        ? `<button
+              type="button"
+              class="task-action-btn focus-btn ${isFocusing ? 'is-focusing' : ''}"
+              data-action="focus-task"
+              data-task-id="${escapeHTML(task.id)}"
+              title="Start focus timer for this task"
+              aria-label="Start focus timer for ${escapeHTML(task.title)}"
+            >
+              <i data-lucide="timer"></i>
+            </button>`
+        : '';
+
     return `
-      <article class="task-card ${cardStateClass}" data-task-id="${escapeHTML(task.id)}">
+      <article class="task-card ${cardStateClass}" data-task-id="${escapeHTML(task.id)}" ${draggable ? 'draggable="true"' : ''}>
         <div class="task-card-badges">
           <div class="task-badges-left">
             <span class="category-tag">${escapeHTML(task.category)}</span>
@@ -790,6 +935,8 @@
           <h3 class="task-title">${escapeHTML(task.title)}</h3>
           <p class="task-desc">${descText}</p>
         </div>
+
+        ${subtasksHTML}
 
         <div class="task-meta-dates">
           ${startMeta}
@@ -815,6 +962,7 @@
           </select>
 
           <div class="task-card-actions">
+            ${focusBtnHTML}
             <button
               type="button"
               class="task-action-btn edit-btn"
@@ -1071,6 +1219,52 @@
     }
   }
 
+  function renderKanbanBoard(visibleTasks, viewName) {
+    const columns = [
+      { status: 'To Do', dotClass: 'dot-violet' },
+      { status: 'In Progress', dotClass: 'dot-blue' },
+      { status: 'Completed', dotClass: 'dot-emerald' }
+    ];
+
+    dom.tasksKanban.innerHTML = columns
+      .map((col) => {
+        const colTasks = visibleTasks.filter((task) => task.status === col.status);
+        const cardsHTML =
+          colTasks.length > 0
+            ? colTasks.map((task) => buildTaskCardHTML(task, { draggable: true })).join('')
+            : `<div class="kanban-drop-empty">${
+                viewName === 'my-tasks' && col.status === 'Completed'
+                  ? 'Drop a task card here to mark it Completed'
+                  : `Drop tasks here to move to ${escapeHTML(col.status)}`
+              }</div>`;
+
+        return `
+          <section class="kanban-column" aria-label="${escapeHTML(col.status)} column">
+            <div class="kanban-column-header">
+              <div class="kanban-column-title-group">
+                <span class="dot ${col.dotClass}" aria-hidden="true"></span>
+                <h3 class="kanban-column-title">${escapeHTML(col.status)}</h3>
+                <span class="count-pill">${colTasks.length}</span>
+              </div>
+              <button
+                type="button"
+                class="icon-btn icon-btn-sm kanban-add-btn"
+                data-kanban-add-status="${escapeHTML(col.status)}"
+                title="Add task in ${escapeHTML(col.status)}"
+                aria-label="Add task in ${escapeHTML(col.status)}"
+              >
+                <i data-lucide="plus"></i>
+              </button>
+            </div>
+            <div class="kanban-column-body" data-kanban-status="${escapeHTML(col.status)}">
+              ${cardsHTML}
+            </div>
+          </section>
+        `;
+      })
+      .join('');
+  }
+
   function renderTasksWorkspace(stats) {
     const viewName = state.activeView;
     if (!['all-tasks', 'my-tasks', 'completed'].includes(viewName)) return;
@@ -1096,6 +1290,15 @@
     populateCategoryFilter();
     configureStatusFilterForView(viewName);
 
+    const supportsKanban = viewName !== 'completed';
+    const useKanban = supportsKanban && state.settings.taskLayout === 'board';
+    dom.tasksLayoutToggle.hidden = !supportsKanban;
+    dom.tasksLayoutButtons.forEach((btn) => {
+      const isActive = btn.dataset.layoutMode === (useKanban ? 'board' : 'grid');
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-pressed', String(isActive));
+    });
+
     const scopedTotal = getScopedTasksForView(viewName).length;
     const visibleTasks = getFilteredAndSortedTasks(viewName);
 
@@ -1109,9 +1312,22 @@
     dom.filterPriority.value = state.filters.priority;
     dom.filterSort.value = state.filters.sort;
 
+    if (useKanban && state.tasks.length > 0) {
+      dom.tasksEmptyState.hidden = true;
+      dom.tasksGrid.hidden = true;
+      dom.tasksGrid.innerHTML = '';
+      dom.tasksKanban.hidden = false;
+      renderKanbanBoard(visibleTasks, viewName);
+      return;
+    }
+
+    dom.tasksKanban.hidden = true;
+    dom.tasksKanban.innerHTML = '';
+    dom.tasksGrid.hidden = false;
+
     if (visibleTasks.length > 0) {
       dom.tasksEmptyState.hidden = true;
-      dom.tasksGrid.innerHTML = visibleTasks.map(buildTaskCardHTML).join('');
+      dom.tasksGrid.innerHTML = visibleTasks.map((task) => buildTaskCardHTML(task)).join('');
       return;
     }
 
@@ -1177,6 +1393,248 @@
     dom.settingsStorageSummary.textContent = `${stats.total} task${stats.total === 1 ? '' : 's'} currently stored in Browser LocalStorage.`;
   }
 
+  /* ------------------------------------------------------------------------
+     Developer Focus Timer (Pomodoro Sprint Timer)
+     ------------------------------------------------------------------------ */
+  function formatTimer(totalSeconds) {
+    const clamped = Math.max(0, Math.floor(totalSeconds));
+    const mins = String(Math.floor(clamped / 60)).padStart(2, '0');
+    const secs = String(clamped % 60).padStart(2, '0');
+    return `${mins}:${secs}`;
+  }
+
+  function playFocusChime() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(660, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.18);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.46);
+    } catch {
+      // Ignore audio restriction errors in headless/muted environments
+    }
+  }
+
+  function saveFocusState() {
+    try {
+      localStorage.setItem(STORAGE_KEYS.FOCUS, JSON.stringify(state.focusTimer));
+    } catch {
+      // Ignore storage failures
+    }
+  }
+
+  function stopFocusInterval() {
+    if (state.focusIntervalId !== null) {
+      window.clearInterval(state.focusIntervalId);
+      state.focusIntervalId = null;
+    }
+  }
+
+  function handleFocusSessionComplete() {
+    stopFocusInterval();
+    const finishedMode = state.focusTimer.mode;
+    const today = getLocalDateString();
+
+    if (state.focusTimer.sessionsDate !== today) {
+      state.focusTimer.sessionsDate = today;
+      state.focusTimer.completedToday = 0;
+    }
+
+    if (finishedMode === 'focus') {
+      state.focusTimer.completedToday += 1;
+      state.focusTimer.mode = 'break';
+      state.focusTimer.remainingSeconds = FOCUS_DURATIONS.break;
+      showToast('Focus sprint complete! Time for a 5-minute break.', 'success');
+    } else {
+      state.focusTimer.mode = 'focus';
+      state.focusTimer.remainingSeconds = FOCUS_DURATIONS.focus;
+      showToast('Break finished! Ready for your next focus sprint.', 'info');
+    }
+
+    state.focusTimer.isRunning = false;
+    state.focusTimer.endTimestamp = null;
+    playFocusChime();
+    saveFocusState();
+    renderApp();
+  }
+
+  function syncFocusTick() {
+    if (!state.focusTimer.isRunning || !state.focusTimer.endTimestamp) return;
+    const remaining = Math.max(0, Math.ceil((state.focusTimer.endTimestamp - Date.now()) / 1000));
+    state.focusTimer.remainingSeconds = remaining;
+
+    if (remaining <= 0) {
+      handleFocusSessionComplete();
+      return;
+    }
+
+    renderFocusTimer();
+  }
+
+  function startFocusInterval() {
+    stopFocusInterval();
+    state.focusIntervalId = window.setInterval(syncFocusTick, 500);
+  }
+
+  function loadFocusState() {
+    const today = getLocalDateString();
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.FOCUS);
+      if (!raw) {
+        state.focusTimer.sessionsDate = today;
+        return;
+      }
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return;
+
+      const mode = parsed.mode === 'break' ? 'break' : 'focus';
+      const sessionsDate = String(parsed.sessionsDate || today);
+      const completedToday = sessionsDate === today ? Math.max(0, Number(parsed.completedToday) || 0) : 0;
+      const attachedTaskId = parsed.attachedTaskId ? String(parsed.attachedTaskId) : null;
+      const isRunning = Boolean(parsed.isRunning && parsed.endTimestamp);
+      const endTimestamp = isRunning ? Number(parsed.endTimestamp) : null;
+
+      let remainingSeconds = Number.isFinite(Number(parsed.remainingSeconds))
+        ? Math.max(0, Number(parsed.remainingSeconds))
+        : FOCUS_DURATIONS[mode];
+
+      if (isRunning && endTimestamp) {
+        remainingSeconds = Math.max(0, Math.ceil((endTimestamp - Date.now()) / 1000));
+      }
+
+      state.focusTimer = {
+        mode,
+        remainingSeconds: remainingSeconds || FOCUS_DURATIONS[mode],
+        isRunning: isRunning && remainingSeconds > 0,
+        endTimestamp: isRunning && remainingSeconds > 0 ? endTimestamp : null,
+        attachedTaskId,
+        completedToday,
+        sessionsDate: today
+      };
+
+      if (state.focusTimer.isRunning) {
+        startFocusInterval();
+      }
+    } catch {
+      state.focusTimer.sessionsDate = today;
+    }
+  }
+
+  function validateAttachedFocusTask() {
+    if (!state.focusTimer.attachedTaskId) return;
+    const exists = state.tasks.some((t) => t.id === state.focusTimer.attachedTaskId && t.status !== 'Completed');
+    if (!exists) {
+      state.focusTimer.attachedTaskId = null;
+      saveFocusState();
+    }
+  }
+
+  function renderFocusTimer() {
+    validateAttachedFocusTask();
+    const { mode, remainingSeconds, isRunning, attachedTaskId, completedToday } = state.focusTimer;
+    const formatted = formatTimer(remainingSeconds);
+
+    dom.focusTimerDisplay.textContent = formatted;
+    dom.focusSessionsPill.textContent = `${completedToday} done`;
+    dom.sidebarFocusCard.classList.toggle('is-running', isRunning);
+
+    dom.focusModeBtns.forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.focusMode === mode);
+    });
+
+    const attachedTask = attachedTaskId ? state.tasks.find((t) => t.id === attachedTaskId) : null;
+    if (attachedTask) {
+      dom.focusTaskLabel.textContent = attachedTask.title;
+      dom.focusTaskLabel.title = attachedTask.title;
+      dom.focusDetachBtn.hidden = false;
+    } else {
+      dom.focusTaskLabel.textContent = mode === 'break' ? 'Recharge Break' : 'Free Focus Session';
+      dom.focusTaskLabel.title = dom.focusTaskLabel.textContent;
+      dom.focusDetachBtn.hidden = true;
+    }
+
+    dom.focusToggleBtn.classList.toggle('is-active', isRunning);
+    dom.focusToggleBtn.setAttribute('aria-label', isRunning ? 'Pause focus timer' : 'Start focus timer');
+    dom.focusToggleBtn.setAttribute('title', isRunning ? 'Pause timer' : 'Start timer');
+    dom.focusToggleBtn.innerHTML = `<i data-lucide="${isRunning ? 'pause' : 'play'}"></i>`;
+
+    const isMidSprint = isRunning || remainingSeconds < FOCUS_DURATIONS[mode];
+    if (dom.headerFocusPill) {
+      dom.headerFocusPill.hidden = !isMidSprint;
+      dom.headerFocusTime.textContent = formatted;
+    }
+
+    document.title = isRunning ? `[${formatted}] DevTrack` : DEFAULT_DOCUMENT_TITLE;
+    renderIcons();
+  }
+
+  function toggleFocusTimer() {
+    if (state.focusTimer.isRunning) {
+      syncFocusTick();
+      state.focusTimer.isRunning = false;
+      state.focusTimer.endTimestamp = null;
+      stopFocusInterval();
+    } else {
+      if (state.focusTimer.remainingSeconds <= 0) {
+        state.focusTimer.remainingSeconds = FOCUS_DURATIONS[state.focusTimer.mode];
+      }
+      state.focusTimer.isRunning = true;
+      state.focusTimer.endTimestamp = Date.now() + state.focusTimer.remainingSeconds * 1000;
+      startFocusInterval();
+    }
+    saveFocusState();
+    renderFocusTimer();
+  }
+
+  function resetFocusTimer() {
+    stopFocusInterval();
+    state.focusTimer.isRunning = false;
+    state.focusTimer.endTimestamp = null;
+    state.focusTimer.remainingSeconds = FOCUS_DURATIONS[state.focusTimer.mode];
+    saveFocusState();
+    renderFocusTimer();
+  }
+
+  function setFocusMode(mode) {
+    if (!['focus', 'break'].includes(mode) || state.focusTimer.mode === mode) return;
+    stopFocusInterval();
+    state.focusTimer.mode = mode;
+    state.focusTimer.isRunning = false;
+    state.focusTimer.endTimestamp = null;
+    state.focusTimer.remainingSeconds = FOCUS_DURATIONS[mode];
+    saveFocusState();
+    renderFocusTimer();
+  }
+
+  function attachTaskToFocusTimer(taskId) {
+    const task = state.tasks.find((t) => t.id === taskId);
+    if (!task) return;
+    state.focusTimer.mode = 'focus';
+    state.focusTimer.attachedTaskId = task.id;
+    state.focusTimer.remainingSeconds = FOCUS_DURATIONS.focus;
+    state.focusTimer.isRunning = true;
+    state.focusTimer.endTimestamp = Date.now() + FOCUS_DURATIONS.focus * 1000;
+    startFocusInterval();
+    saveFocusState();
+    renderApp();
+    showToast(`Focus timer started for "${task.title}".`, 'success');
+  }
+
+  function detachFocusTask() {
+    state.focusTimer.attachedTaskId = null;
+    saveFocusState();
+    renderApp();
+  }
+
   function renderApp() {
     const stats = computeStats(state.tasks);
 
@@ -1184,6 +1642,7 @@
     renderHeaderAndProfile();
     renderSidebarAndStorageSummary(stats);
     renderNotifications(stats);
+    renderFocusTimer();
 
     // Sync header search clear indicator
     const hasSearch = state.filters.search.trim().length > 0;
@@ -1267,6 +1726,7 @@
       status: payload.status,
       startDate: payload.startDate,
       dueDate: payload.dueDate,
+      subtasks: normalizeSubtasks(payload.subtasks),
       createdAt: now,
       updatedAt: now
     };
@@ -1290,12 +1750,33 @@
       status: payload.status,
       startDate: payload.startDate,
       dueDate: payload.dueDate,
+      subtasks: normalizeSubtasks(payload.subtasks),
       updatedAt: Date.now()
     };
 
     saveTasks();
     renderApp();
     showToast(`Task "${payload.title}" updated.`, 'success');
+  }
+
+  function toggleTaskSubtask(taskId, subtaskId) {
+    const index = state.tasks.findIndex((t) => t.id === taskId);
+    if (index === -1) return;
+
+    const existing = state.tasks[index];
+    const subtasks = Array.isArray(existing.subtasks) ? existing.subtasks : [];
+    const nextSubtasks = subtasks.map((sub) =>
+      sub.id === subtaskId ? { ...sub, completed: !sub.completed } : sub
+    );
+
+    state.tasks[index] = {
+      ...existing,
+      subtasks: nextSubtasks,
+      updatedAt: Date.now()
+    };
+
+    saveTasks();
+    renderApp();
   }
 
   function quickUpdateStatus(taskId, newStatus) {
@@ -1365,6 +1846,85 @@
     showToast('Tasks exported as JSON.', 'success');
   }
 
+  function openImportModal(importedTasks) {
+    state.lastFocusedElement = document.activeElement;
+    state.pendingImportedTasks = importedTasks;
+    dom.importSummaryText.textContent = `Found ${importedTasks.length} valid task${importedTasks.length === 1 ? '' : 's'} in the backup file. Would you like to merge new tasks or replace your current ${state.tasks.length} task${state.tasks.length === 1 ? '' : 's'}?`;
+    dom.importModal.hidden = false;
+    renderIcons();
+    dom.importMergeBtn.focus();
+  }
+
+  function closeImportModal() {
+    dom.importModal.hidden = true;
+    state.pendingImportedTasks = [];
+    if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === 'function') {
+      state.lastFocusedElement.focus();
+      state.lastFocusedElement = null;
+    }
+  }
+
+  function applyImportedTasks(mode, importedTasks) {
+    if (!Array.isArray(importedTasks) || importedTasks.length === 0) return;
+
+    if (mode === 'replace') {
+      state.tasks = importedTasks;
+      saveTasks();
+      renderApp();
+      showToast(`Imported and replaced workspace with ${importedTasks.length} task${importedTasks.length === 1 ? '' : 's'}.`, 'success');
+      return;
+    }
+
+    const existingIds = new Set(state.tasks.map((t) => t.id));
+    const uniqueNewTasks = importedTasks.filter((t) => !existingIds.has(t.id));
+    const skippedCount = importedTasks.length - uniqueNewTasks.length;
+
+    if (uniqueNewTasks.length === 0) {
+      showToast(`All ${importedTasks.length} imported tasks already exist in your workspace.`, 'info');
+      return;
+    }
+
+    state.tasks = [...uniqueNewTasks, ...state.tasks];
+    saveTasks();
+    renderApp();
+    const skippedNote = skippedCount > 0 ? ` (${skippedCount} duplicate${skippedCount === 1 ? '' : 's'} skipped)` : '';
+    showToast(`Merged ${uniqueNewTasks.length} new task${uniqueNewTasks.length === 1 ? '' : 's'}${skippedNote}.`, 'success');
+  }
+
+  function handleImportFileSelected(event) {
+    const file = event.target.files && event.target.files[0];
+    dom.importFileInput.value = '';
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ''));
+        if (!Array.isArray(parsed)) {
+          showToast('Invalid JSON format: expected an array of tasks.', 'warning');
+          return;
+        }
+        const normalized = parsed.map(normalizeTask).filter(Boolean);
+        if (normalized.length === 0) {
+          showToast('No valid tasks found in the selected JSON file.', 'warning');
+          return;
+        }
+
+        if (state.tasks.length === 0) {
+          applyImportedTasks('replace', normalized);
+        } else {
+          openImportModal(normalized);
+        }
+      } catch {
+        showToast('Could not parse JSON file. Please verify the file contents.', 'warning');
+      }
+    };
+    reader.onerror = () => {
+      showToast('Failed to read the selected file.', 'warning');
+    };
+    reader.readAsText(file);
+  }
+
   /* ------------------------------------------------------------------------
      Modals & Validation
      ------------------------------------------------------------------------ */
@@ -1384,7 +1944,56 @@
     errorEl.hidden = false;
   }
 
-  function openTaskModal(taskToEdit = null) {
+  function renderModalSubtasks() {
+    if (!dom.subtaskEditorList) return;
+    if (state.modalSubtasks.length === 0) {
+      dom.subtaskEditorList.innerHTML = '';
+      return;
+    }
+
+    dom.subtaskEditorList.innerHTML = state.modalSubtasks
+      .map((sub) => {
+        const checkedAttr = sub.completed ? 'checked' : '';
+        const doneClass = sub.completed ? 'is-done' : '';
+        return `
+          <li class="subtask-editor-item" data-modal-subtask-id="${escapeHTML(sub.id)}">
+            <label class="subtask-editor-label ${doneClass}">
+              <input type="checkbox" data-modal-sub-toggle="${escapeHTML(sub.id)}" ${checkedAttr}>
+              <span>${escapeHTML(sub.title)}</span>
+            </label>
+            <button
+              type="button"
+              class="subtask-remove-btn"
+              data-modal-sub-remove="${escapeHTML(sub.id)}"
+              aria-label="Remove subtask ${escapeHTML(sub.title)}"
+              title="Remove subtask"
+            >
+              <i data-lucide="x"></i>
+            </button>
+          </li>
+        `;
+      })
+      .join('');
+
+    renderIcons();
+  }
+
+  function addModalSubtask() {
+    if (!dom.subtaskNewInput) return;
+    const title = dom.subtaskNewInput.value.trim();
+    if (!title) return;
+
+    state.modalSubtasks.push({
+      id: generateSubtaskId(),
+      title: title.slice(0, 100),
+      completed: false
+    });
+    dom.subtaskNewInput.value = '';
+    renderModalSubtasks();
+    dom.subtaskNewInput.focus();
+  }
+
+  function openTaskModal(taskToEdit = null, presetStatus = null) {
     state.lastFocusedElement = document.activeElement;
     clearTaskFormErrors();
     closeNotificationPopover();
@@ -1409,6 +2018,7 @@
       dom.taskStatusInput.value = taskToEdit.status;
       dom.taskStartDateInput.value = taskToEdit.startDate || '';
       dom.taskDueDateInput.value = taskToEdit.dueDate || getLocalDateString();
+      state.modalSubtasks = normalizeSubtasks(taskToEdit.subtasks).map((s) => ({ ...s }));
     } else {
       dom.taskModalTitle.textContent = 'Create New Task';
       dom.taskSubmitBtn.textContent = 'Create Task';
@@ -1416,11 +2026,14 @@
       dom.taskIdInput.value = '';
       dom.taskCategoryInput.value = 'Frontend';
       dom.taskPriorityInput.value = 'Medium';
-      dom.taskStatusInput.value = 'To Do';
+      dom.taskStatusInput.value = VALID_STATUSES.includes(presetStatus) ? presetStatus : 'To Do';
       dom.taskStartDateInput.value = getLocalDateString();
       dom.taskDueDateInput.value = addDaysToLocalDate(new Date(), 3);
+      state.modalSubtasks = [];
     }
 
+    if (dom.subtaskNewInput) dom.subtaskNewInput.value = '';
+    renderModalSubtasks();
     dom.taskModal.hidden = false;
     dom.taskTitleInput.focus();
   }
@@ -1492,7 +2105,8 @@
       priority: dom.taskPriorityInput.value,
       status: dom.taskStatusInput.value,
       startDate: dom.taskStartDateInput.value,
-      dueDate: dom.taskDueDateInput.value
+      dueDate: dom.taskDueDateInput.value,
+      subtasks: state.modalSubtasks.map((s) => ({ ...s }))
     };
 
     closeTaskModal();
@@ -1606,14 +2220,22 @@
         variant: 'danger',
         onConfirm: () => deleteTaskById(task.id)
       });
+    } else if (action === 'focus-task') {
+      attachTaskToFocusTimer(taskId);
     }
   }
 
   function handleTaskGridChange(event) {
     const selectEl = event.target.closest('select[data-action="quick-status"]');
-    if (!selectEl) return;
-    const taskId = selectEl.dataset.taskId;
-    quickUpdateStatus(taskId, selectEl.value);
+    if (selectEl) {
+      quickUpdateStatus(selectEl.dataset.taskId, selectEl.value);
+      return;
+    }
+
+    const subtaskCheck = event.target.closest('input[data-action="toggle-subtask"]');
+    if (subtaskCheck) {
+      toggleTaskSubtask(subtaskCheck.dataset.taskId, subtaskCheck.dataset.subtaskId);
+    }
   }
 
   function handleEmptyStateClick(event) {
@@ -1653,6 +2275,17 @@
     });
     dom.headerAddTaskBtn.addEventListener('click', () => openTaskModal());
     dom.tasksAddBtn.addEventListener('click', () => openTaskModal());
+
+    // Focus Pomodoro Timer Controls
+    dom.focusToggleBtn.addEventListener('click', toggleFocusTimer);
+    dom.focusResetBtn.addEventListener('click', resetFocusTimer);
+    dom.focusDetachBtn.addEventListener('click', detachFocusTask);
+    dom.focusModeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => setFocusMode(btn.dataset.focusMode));
+    });
+    if (dom.headerFocusPill) {
+      dom.headerFocusPill.addEventListener('click', toggleFocusTimer);
+    }
 
     // Header Dark / Light Mode Quick Toggle
     if (dom.themeToggleBtn) {
@@ -1749,6 +2382,70 @@
     dom.tasksGrid.addEventListener('click', handleTaskGridAction);
     dom.tasksGrid.addEventListener('change', handleTaskGridChange);
 
+    // Kanban Layout Toggle & Drag-and-Drop Board Events
+    dom.tasksLayoutButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.layoutMode;
+        if (!VALID_LAYOUTS.includes(mode) || state.settings.taskLayout === mode) return;
+        state.settings.taskLayout = mode;
+        saveSettings();
+        renderApp();
+      });
+    });
+
+    dom.tasksKanban.addEventListener('click', (event) => {
+      const addColBtn = event.target.closest('[data-kanban-add-status]');
+      if (addColBtn) {
+        openTaskModal(null, addColBtn.dataset.kanbanAddStatus);
+        return;
+      }
+      handleTaskGridAction(event);
+    });
+    dom.tasksKanban.addEventListener('change', handleTaskGridChange);
+
+    dom.tasksKanban.addEventListener('dragstart', (event) => {
+      const card = event.target.closest('.task-card[data-task-id]');
+      if (!card) return;
+      if (event.dataTransfer) {
+        event.dataTransfer.setData('text/plain', card.dataset.taskId);
+        event.dataTransfer.effectAllowed = 'move';
+      }
+      card.classList.add('is-dragging');
+    });
+
+    dom.tasksKanban.addEventListener('dragend', () => {
+      dom.tasksKanban.querySelectorAll('.is-dragging').forEach((el) => el.classList.remove('is-dragging'));
+      dom.tasksKanban.querySelectorAll('.is-drag-over').forEach((el) => el.classList.remove('is-drag-over'));
+    });
+
+    dom.tasksKanban.addEventListener('dragover', (event) => {
+      const colBody = event.target.closest('.kanban-column-body[data-kanban-status]');
+      if (!colBody) return;
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+      colBody.classList.add('is-drag-over');
+    });
+
+    dom.tasksKanban.addEventListener('dragleave', (event) => {
+      const colBody = event.target.closest('.kanban-column-body[data-kanban-status]');
+      if (!colBody) return;
+      if (!colBody.contains(event.relatedTarget)) {
+        colBody.classList.remove('is-drag-over');
+      }
+    });
+
+    dom.tasksKanban.addEventListener('drop', (event) => {
+      const colBody = event.target.closest('.kanban-column-body[data-kanban-status]');
+      if (!colBody) return;
+      event.preventDefault();
+      colBody.classList.remove('is-drag-over');
+      const taskId = event.dataTransfer ? event.dataTransfer.getData('text/plain') : '';
+      const targetStatus = colBody.dataset.kanbanStatus;
+      if (taskId && targetStatus) {
+        quickUpdateStatus(taskId, targetStatus);
+      }
+    });
+
     dom.dashboardEmptyState.addEventListener('click', handleEmptyStateClick);
     dom.tasksEmptyState.addEventListener('click', handleEmptyStateClick);
 
@@ -1844,6 +2541,24 @@
     });
 
     dom.exportTasksBtn.addEventListener('click', exportTasksJSON);
+    dom.importTasksBtn.addEventListener('click', () => dom.importFileInput.click());
+    dom.importFileInput.addEventListener('change', handleImportFileSelected);
+
+    // Import Modal Events
+    dom.importCancelBtn.addEventListener('click', closeImportModal);
+    dom.importMergeBtn.addEventListener('click', () => {
+      const tasks = state.pendingImportedTasks;
+      closeImportModal();
+      applyImportedTasks('merge', tasks);
+    });
+    dom.importReplaceBtn.addEventListener('click', () => {
+      const tasks = state.pendingImportedTasks;
+      closeImportModal();
+      applyImportedTasks('replace', tasks);
+    });
+    dom.importModal.addEventListener('click', (event) => {
+      if (event.target === dom.importModal) closeImportModal();
+    });
 
     dom.restoreSampleBtn.addEventListener('click', () => {
       if (state.tasks.length === 0) {
@@ -1873,6 +2588,31 @@
       });
     });
 
+    // Subtask Editor Events inside Task Modal
+    dom.subtaskAddBtn.addEventListener('click', addModalSubtask);
+    dom.subtaskNewInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        addModalSubtask();
+      }
+    });
+    dom.subtaskEditorList.addEventListener('change', (event) => {
+      const toggleEl = event.target.closest('[data-modal-sub-toggle]');
+      if (!toggleEl) return;
+      const subId = toggleEl.dataset.modalSubToggle;
+      state.modalSubtasks = state.modalSubtasks.map((s) =>
+        s.id === subId ? { ...s, completed: toggleEl.checked } : s
+      );
+      renderModalSubtasks();
+    });
+    dom.subtaskEditorList.addEventListener('click', (event) => {
+      const removeBtn = event.target.closest('[data-modal-sub-remove]');
+      if (!removeBtn) return;
+      const subId = removeBtn.dataset.modalSubRemove;
+      state.modalSubtasks = state.modalSubtasks.filter((s) => s.id !== subId);
+      renderModalSubtasks();
+    });
+
     // Task Modal Events
     dom.taskForm.addEventListener('submit', handleTaskFormSubmit);
     dom.taskModalClose.addEventListener('click', closeTaskModal);
@@ -1895,7 +2635,9 @@
     // Global Keyboard Shortcuts
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
-        if (!dom.confirmModal.hidden) {
+        if (!dom.importModal.hidden) {
+          closeImportModal();
+        } else if (!dom.confirmModal.hidden) {
           closeConfirmDialog();
         } else if (!dom.taskModal.hidden) {
           closeTaskModal();
@@ -1919,6 +2661,7 @@
     cacheDOM();
     loadSettings();
     loadTasks();
+    loadFocusState();
     state.filters.sort = state.settings.defaultSort || 'newest';
     bindEvents();
     renderApp();

@@ -78,6 +78,41 @@
           <span>New Task</span>
         </button>
 
+        <!-- Focus Pomodoro Timer Widget -->
+        <div class="sidebar-focus-card" aria-label="Developer Focus Timer">
+          <div class="focus-header">
+            <span class="focus-badge">
+              <i data-lucide="timer"></i>
+              <span>Focus Timer</span>
+            </span>
+            <span id="focus-sessions-pill" class="focus-sessions-pill" title="Completed focus sprints today">0 done</span>
+          </div>
+
+          <div class="focus-mode-tabs" role="group" aria-label="Timer mode">
+            <button type="button" class="focus-mode-btn active" data-focus-mode="focus">Focus 25m</button>
+            <button type="button" class="focus-mode-btn" data-focus-mode="break">Break 5m</button>
+          </div>
+
+          <div class="focus-task-row">
+            <span id="focus-task-label" class="focus-task-label" title="Free Focus Session">Free Focus Session</span>
+            <button id="focus-detach-btn" class="focus-detach-btn" type="button" aria-label="Detach task from timer" title="Detach task" hidden>
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+
+          <div class="focus-timer-controls">
+            <strong id="focus-timer-display" class="focus-timer-display">25:00</strong>
+            <div class="focus-btn-group">
+              <button id="focus-toggle-btn" class="icon-btn icon-btn-sm focus-play-btn" type="button" aria-label="Start focus timer" title="Start timer">
+                <i data-lucide="play"></i>
+              </button>
+              <button id="focus-reset-btn" class="icon-btn icon-btn-sm" type="button" aria-label="Reset focus timer" title="Reset timer">
+                <i data-lucide="rotate-ccw"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div class="sidebar-pulse-card" aria-label="Completion Pulse">
           <div class="pulse-header">
             <span class="pulse-label">Sprint Progress</span>
@@ -124,6 +159,18 @@
           <button id="header-add-task-btn" class="btn btn-primary header-cta" type="button">
             <i data-lucide="plus"></i>
             <span class="cta-label">Add Task</span>
+          </button>
+
+          <button
+            id="header-focus-pill"
+            class="header-focus-pill"
+            type="button"
+            title="Active Focus Timer (click to pause/resume)"
+            aria-label="Active Focus Timer"
+            hidden
+          >
+            <i data-lucide="timer"></i>
+            <span id="header-focus-time">25:00</span>
           </button>
 
           <button
@@ -428,6 +475,16 @@
               <p id="tasks-view-subtitle" class="view-subtitle">Search, filter, prioritize, and update all tracked development tasks.</p>
             </div>
             <div class="view-header-actions">
+              <div id="tasks-layout-toggle" class="segmented-control" role="group" aria-label="Task view layout">
+                <button class="seg-btn active" type="button" data-layout-mode="grid" aria-pressed="true">
+                  <i data-lucide="layout-grid"></i>
+                  <span>Grid</span>
+                </button>
+                <button class="seg-btn" type="button" data-layout-mode="board" aria-pressed="false">
+                  <i data-lucide="columns-3"></i>
+                  <span>Board</span>
+                </button>
+              </div>
               <button id="clear-completed-btn" class="btn btn-danger-outline btn-sm" type="button" hidden>
                 <i data-lucide="trash-2"></i>
                 <span>Clear Completed</span>
@@ -497,6 +554,7 @@
           </div>
 
           <div id="tasks-grid" class="task-grid"></div>
+          <div id="tasks-kanban" class="kanban-board" hidden></div>
           <div id="tasks-empty-state" class="empty-state" hidden></div>
         </section>
 
@@ -635,6 +693,11 @@
                   <i data-lucide="download"></i>
                   <span>Export JSON</span>
                 </button>
+                <button id="import-tasks-btn" class="btn btn-secondary" type="button">
+                  <i data-lucide="upload"></i>
+                  <span>Import JSON</span>
+                </button>
+                <input id="import-file-input" type="file" accept=".json,application/json" hidden>
                 <button id="restore-sample-btn" class="btn btn-secondary" type="button">
                   <i data-lucide="rotate-ccw"></i>
                   <span>Restore Sample Tasks</span>
@@ -741,6 +804,24 @@
           <p id="error-task-due-date" class="form-error" hidden></p>
         </div>
 
+        <div class="form-group">
+          <label for="subtask-new-input" class="form-label">Subtasks Checklist</label>
+          <div class="subtask-input-row">
+            <input
+              id="subtask-new-input"
+              type="text"
+              class="form-control"
+              maxlength="100"
+              placeholder="Add a subtask step (press Enter or click Add)..."
+            >
+            <button id="subtask-add-btn" type="button" class="btn btn-secondary btn-sm">
+              <i data-lucide="plus"></i>
+              <span>Add</span>
+            </button>
+          </div>
+          <ul id="subtask-editor-list" class="subtask-editor-list" aria-label="Task subtasks"></ul>
+        </div>
+
         <div class="modal-footer">
           <button id="task-modal-cancel" type="button" class="btn btn-ghost">Cancel</button>
           <button id="task-submit-btn" type="submit" class="btn btn-primary">Create Task</button>
@@ -762,6 +843,24 @@
       <div class="modal-footer modal-footer-center">
         <button id="confirm-cancel-btn" type="button" class="btn btn-ghost">Cancel</button>
         <button id="confirm-ok-btn" type="button" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Backup Choice Modal -->
+  <div id="import-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="import-modal-title" hidden>
+    <div class="modal-card modal-card-sm">
+      <div class="confirm-body">
+        <div class="confirm-icon confirm-icon-info">
+          <i data-lucide="upload"></i>
+        </div>
+        <h2 id="import-modal-title" class="confirm-title">Import Tasks Backup</h2>
+        <p id="import-summary-text" class="confirm-message">Choose how to import your tasks.</p>
+      </div>
+      <div class="modal-footer modal-footer-center import-modal-actions">
+        <button id="import-cancel-btn" type="button" class="btn btn-ghost">Cancel</button>
+        <button id="import-replace-btn" type="button" class="btn btn-secondary">Replace All</button>
+        <button id="import-merge-btn" type="button" class="btn btn-primary">Merge New</button>
       </div>
     </div>
   </div>
