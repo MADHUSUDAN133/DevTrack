@@ -947,7 +947,17 @@
 
         <div class="task-meta-dates">
           ${startMeta}
-          <span class="date-chip ${dueDateClass}" title="Due date">
+          <span class="date-chip ${dueDateClass}" title="${escapeHTML(
+            deadline.state === 'completed'
+              ? 'Task completed'
+              : deadline.state === 'overdue'
+                ? `Overdue by ${deadline.daysDiff} day${deadline.daysDiff === 1 ? '' : 's'}`
+                : deadline.state === 'today'
+                  ? 'Due today'
+                  : deadline.state === 'upcoming'
+                    ? `Due in ${deadline.daysDiff} day${deadline.daysDiff === 1 ? '' : 's'}`
+                    : 'Due date'
+          )}">
             <i data-lucide="calendar"></i>
             <span>Due: ${escapeHTML(formatDisplayDate(task.dueDate))}</span>
           </span>
