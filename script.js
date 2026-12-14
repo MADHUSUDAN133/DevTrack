@@ -2901,6 +2901,11 @@
         event.preventDefault();
         dom.headerSearchInput.focus();
         dom.headerSearchInput.select();
+      } else if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'n') {
+        event.preventDefault();
+        if (dom.taskModal.hidden && dom.confirmModal.hidden && dom.importModal.hidden && (!dom.commandModal || dom.commandModal.hidden)) {
+          openTaskModal();
+        }
       }
     });
   }
