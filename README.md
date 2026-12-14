@@ -19,6 +19,7 @@ A modern, responsive SaaS-style productivity dashboard designed for software dev
 - **Complete Task CRUD & Subtasks Management**
   - Create and edit tasks with Title, Description, Category, Priority (`High`, `Medium`, `Low`), Status (`To Do`, `In Progress`, `Completed`), Start Date, Due Date, and **Subtasks Checklists**.
   - Interactive checklist progress bars directly on task cards so you can toggle subtasks in one click.
+  - One-click **Duplicate Task** action that clones a task and its subtasks into `To Do`.
   - Inline quick status selector directly on every task card.
   - Custom confirmation modal before deleting individual tasks, clearing completed tasks, or wiping all data.
   - Client-side form validation with inline field error messages.
@@ -35,9 +36,24 @@ A modern, responsive SaaS-style productivity dashboard designed for software dev
   - Automatically saves tasks, focus timer progress, and settings to `localStorage`.
   - Populates 6 realistic developer sample tasks on **first launch only**—deleting tasks preserves an empty workspace across refreshes without re-seeding unexpectedly.
   - **Export JSON** backups and **Import JSON** files with automatic validation plus **Merge New** or **Replace All** modes.
-- **Customization & Responsive Design**
+- **Quick Command Palette & Keyboard Shortcuts**
+  - Open the Command Palette (`Ctrl+Shift+P` or the header terminal icon) to jump between views, toggle layouts, switch themes, start the Focus Timer, or export JSON.
+  - Supports `Ctrl+K` (Search), `Alt+N` (New Task), and `Esc` (Close active modals/popovers), with a full shortcuts reference in **Settings**.
+- **Customization, Accessibility & Print Support**
   - Quick **Dark / Light Mode** toggle button in the top header plus **Settings** view supporting developer profile editing, workflow alert toggles, and three switchable themes (**Deep Navy**, **Midnight Obsidian**, and **Slate Light**).
+  - Keyboard `:focus-visible` indicators, `prefers-reduced-motion` support, and a clean `@media print` report stylesheet.
   - Fully responsive layout with a slide-out mobile navigation drawer for desktop, tablet, and mobile screens.
+
+---
+
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+| :--- | :--- |
+| `Ctrl + K` (or `Cmd + K`) | Focus task title search |
+| `Ctrl + Shift + P` | Open Quick Command Palette |
+| `Alt + N` | Create a new task |
+| `Esc` | Close active modal, popover, or mobile drawer |
 
 ---
 
@@ -111,6 +127,6 @@ Double-click `index.html` in your file explorer, or drag `index.html` into Chrom
 
 ## Future Enhancements
 
-- Optional keyboard shortcut command palette (`Ctrl+Shift+P`) for quick navigation and task creation
 - Recurring task schedules and weekly sprint productivity charts
 - Multi-user workspace syncing or optional GitHub Issues integration
+- Drag-and-drop custom task ordering within Kanban columns
