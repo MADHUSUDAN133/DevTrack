@@ -2906,6 +2906,9 @@
         if (dom.taskModal.hidden && dom.confirmModal.hidden && dom.importModal.hidden && (!dom.commandModal || dom.commandModal.hidden)) {
           openTaskModal();
         }
+      } else if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'd') {
+        event.preventDefault();
+        if (dom.themeToggleBtn) dom.themeToggleBtn.click();
       }
     });
   }
