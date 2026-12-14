@@ -2909,6 +2909,9 @@
       } else if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'd') {
         event.preventDefault();
         if (dom.themeToggleBtn) dom.themeToggleBtn.click();
+      } else if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 't') {
+        event.preventDefault();
+        toggleFocusTimer();
       }
     });
   }
