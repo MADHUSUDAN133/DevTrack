@@ -1296,6 +1296,10 @@
     const viewName = state.activeView;
     if (!['all-tasks', 'my-tasks', 'completed'].includes(viewName)) return;
 
+    const urgentMyTasksParts = [];
+    if (stats.overdueTasks.length > 0) urgentMyTasksParts.push(`${stats.overdueTasks.length} overdue`);
+    if (stats.dueTodayTasks.length > 0) urgentMyTasksParts.push(`${stats.dueTodayTasks.length} due today`);
+
     const viewMeta = {
       'all-tasks': {
         title: 'All Tasks',
@@ -1303,7 +1307,10 @@
       },
       'my-tasks': {
         title: 'My Tasks',
-        subtitle: 'Focused active development queue (To Do and In Progress tasks).'
+        subtitle:
+          urgentMyTasksParts.length > 0
+            ? `Focused active development queue (${urgentMyTasksParts.join(', ')}).`
+            : 'Focused active development queue (To Do and In Progress tasks).'
       },
       completed: {
         title: 'Completed Tasks',
