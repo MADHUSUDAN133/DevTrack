@@ -2357,6 +2357,21 @@ html[data-theme="light"] .status-select[data-status="Completed"] {
   gap: 4px;
 }
 
+.task-subtask-list,
+.subtask-editor-list,
+.command-list,
+.notification-list {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.task-subtask-list::-webkit-scrollbar,
+.subtask-editor-list::-webkit-scrollbar,
+.command-list::-webkit-scrollbar,
+.notification-list::-webkit-scrollbar {
+  width: 6px;
+}
+
 .command-item {
   width: 100%;
   display: flex;
