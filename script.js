@@ -972,6 +972,16 @@
             ${focusBtnHTML}
             <button
               type="button"
+              class="task-action-btn duplicate-btn"
+              data-action="duplicate-task"
+              data-task-id="${escapeHTML(task.id)}"
+              title="Duplicate task"
+              aria-label="Duplicate ${escapeHTML(task.title)}"
+            >
+              <i data-lucide="copy"></i>
+            </button>
+            <button
+              type="button"
               class="task-action-btn edit-btn"
               data-action="edit-task"
               data-task-id="${escapeHTML(task.id)}"
@@ -1786,6 +1796,33 @@
     renderApp();
   }
 
+  function duplicateTaskById(taskId) {
+    const source = state.tasks.find((t) => t.id === taskId);
+    if (!source) return;
+
+    const now = Date.now();
+    const baseTitle = source.title.endsWith(' (Copy)') ? source.title : `${source.title} (Copy)`;
+    const clonedSubtasks = normalizeSubtasks(source.subtasks).map((sub) => ({
+      ...sub,
+      id: generateSubtaskId()
+    }));
+
+    const duplicated = {
+      ...source,
+      id: generateTaskId(),
+      title: baseTitle.slice(0, 120),
+      status: 'To Do',
+      subtasks: clonedSubtasks,
+      createdAt: now,
+      updatedAt: now
+    };
+
+    state.tasks.unshift(duplicated);
+    saveTasks();
+    renderApp();
+    showToast(`Duplicated "${source.title}".`, 'success');
+  }
+
   function quickUpdateStatus(taskId, newStatus) {
     if (!VALID_STATUSES.includes(newStatus)) return;
     const index = state.tasks.findIndex((t) => t.id === taskId);
@@ -2392,6 +2429,8 @@
       });
     } else if (action === 'focus-task') {
       attachTaskToFocusTimer(taskId);
+    } else if (action === 'duplicate-task') {
+      duplicateTaskById(taskId);
     }
   }
 

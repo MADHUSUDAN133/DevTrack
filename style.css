@@ -2031,6 +2031,12 @@ html[data-theme="light"] .status-select[data-status="Completed"] {
   background: var(--emerald-soft);
 }
 
+.task-action-btn.duplicate-btn:hover {
+  color: var(--accent-violet);
+  border-color: var(--violet-border);
+  background: var(--violet-soft);
+}
+
 .task-action-btn.edit-btn:hover {
   color: var(--accent-text);
   border-color: var(--blue-border);
