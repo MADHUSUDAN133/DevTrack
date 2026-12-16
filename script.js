@@ -2958,6 +2958,11 @@
           renderApp();
         }
         showToast(`Switched to ${state.settings.taskLayout === 'board' ? 'Kanban Board' : 'Grid'} view.`, 'info');
+      } else if (event.altKey && !event.ctrlKey && !event.metaKey && ['1', '2', '3', '4', '5'].includes(event.key)) {
+        event.preventDefault();
+        const viewOrder = ['dashboard', 'all-tasks', 'my-tasks', 'completed', 'settings'];
+        const targetView = viewOrder[Number(event.key) - 1];
+        if (targetView) switchView(targetView);
       }
     });
   }
