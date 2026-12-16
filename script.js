@@ -2929,6 +2929,16 @@
       } else if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 't') {
         event.preventDefault();
         toggleFocusTimer();
+      } else if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'g') {
+        event.preventDefault();
+        state.settings.taskLayout = state.settings.taskLayout === 'board' ? 'grid' : 'board';
+        saveSettings();
+        if (!['all-tasks', 'my-tasks'].includes(state.activeView)) {
+          switchView('all-tasks');
+        } else {
+          renderApp();
+        }
+        showToast(`Switched to ${state.settings.taskLayout === 'board' ? 'Kanban Board' : 'Grid'} view.`, 'info');
       }
     });
   }
