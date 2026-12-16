@@ -38,7 +38,7 @@ A modern, responsive SaaS-style productivity dashboard designed for software dev
   - **Export JSON** backups and **Import JSON** files with automatic validation plus **Merge New** or **Replace All** modes.
 - **Quick Command Palette & Keyboard Shortcuts**
   - Open the Command Palette (`Ctrl+Shift+P` or the header terminal icon) to jump between views, toggle layouts, switch themes, start the Focus Timer, or export JSON.
-  - Supports `Ctrl+K` (Search), `Alt+N` (New Task), `Alt+D` (Dark/Light Mode), `Alt+T` (Focus Timer), and `Esc` (Close active modals/popovers), with a full shortcuts reference in **Settings**.
+  - Supports `Ctrl+K` (Search), `Alt+N` (New Task), `Alt+D` (Dark/Light Mode), `Alt+T` (Focus Timer), `Alt+G` (Grid/Board), `Alt+1..5` (Switch Views), and `Esc` (Close active modals/popovers or clear focused search), with a full shortcuts reference in **Settings**.
 - **Customization, Accessibility & Print Support**
   - Quick **Dark / Light Mode** toggle button in the top header plus **Settings** view supporting developer profile editing, workflow alert toggles, and three switchable themes (**Deep Navy**, **Midnight Obsidian**, and **Slate Light**).
   - Keyboard `:focus-visible` indicators, `prefers-reduced-motion` support, and a clean `@media print` report stylesheet.
@@ -55,7 +55,9 @@ A modern, responsive SaaS-style productivity dashboard designed for software dev
 | `Alt + N` | Create a new task |
 | `Alt + D` | Toggle Dark / Light mode |
 | `Alt + T` | Start or pause the Focus Timer |
-| `Esc` | Close active modal, popover, or mobile drawer |
+| `Alt + G` | Toggle Grid / Kanban Board layout |
+| `Alt + 1..5` | Jump between Dashboard, All Tasks, My Tasks, Completed, and Settings |
+| `Esc` | Close active modal/popover or clear focused search |
 
 ---
 
