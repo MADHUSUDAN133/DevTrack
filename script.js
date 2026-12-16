@@ -2910,6 +2910,11 @@
           closeNotificationPopover();
         } else if (dom.sidebar.classList.contains('open')) {
           closeMobileSidebar();
+        } else if (
+          (document.activeElement === dom.headerSearchInput || document.activeElement === dom.filterSearchInput) &&
+          state.filters.search
+        ) {
+          updateSearchQuery('');
         }
       } else if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'p') {
         event.preventDefault();
