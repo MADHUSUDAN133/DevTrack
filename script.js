@@ -745,6 +745,12 @@
     document.documentElement.classList.toggle('dark-mode', isDark);
     document.body.classList.toggle('dark-mode', isDark);
 
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeColorMeta) {
+      const themeColors = { navy: '#060b16', obsidian: '#04060b', light: '#f1f5f9' };
+      themeColorMeta.setAttribute('content', themeColors[safeTheme] || '#060b16');
+    }
+
     if (dom.themeToggleBtn) {
       const nextLabel = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
       dom.themeToggleBtn.setAttribute('aria-label', nextLabel);
