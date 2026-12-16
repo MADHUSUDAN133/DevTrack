@@ -1617,6 +1617,7 @@
     const isMidSprint = isRunning || remainingSeconds < FOCUS_DURATIONS[mode];
     if (dom.headerFocusPill) {
       dom.headerFocusPill.hidden = !isMidSprint;
+      dom.headerFocusPill.classList.toggle('is-running', isRunning);
       dom.headerFocusTime.textContent = formatted;
     }
 
