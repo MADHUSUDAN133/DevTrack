@@ -1115,9 +1115,22 @@
     dom.statCompletionMeta.textContent = stats.total > 0 ? `${stats.completed}/${stats.total} completed` : 'No tasks yet';
 
     // 3. Overall Completion Progress Card
+    let totalSubtasks = 0;
+    let completedSubtasks = 0;
+    state.tasks.forEach((task) => {
+      if (Array.isArray(task.subtasks)) {
+        totalSubtasks += task.subtasks.length;
+        completedSubtasks += task.subtasks.filter((sub) => sub.completed).length;
+      }
+    });
+
     dom.vizCompletionPill.textContent = `${stats.completionPct}% Done`;
     dom.vizCompletionPct.textContent = `${stats.completionPct}%`;
     dom.vizCompletionCaption.textContent = `${stats.completed} of ${stats.total} task${stats.total === 1 ? '' : 's'} completed`;
+    dom.vizCompletionCaption.title =
+      totalSubtasks > 0
+        ? `${completedSubtasks} of ${totalSubtasks} subtasks completed across workspace`
+        : 'No subtasks tracked yet';
     dom.vizOverallBarFill.style.width = `${stats.completionPct}%`;
     dom.vizOverallProgressbar.setAttribute('aria-valuenow', String(stats.completionPct));
     dom.vizRemainingCount.textContent = String(stats.remaining);
