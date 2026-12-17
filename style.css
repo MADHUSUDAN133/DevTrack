@@ -1063,6 +1063,12 @@ html[data-theme="light"] .theme-toggle-btn {
   border-color: var(--border-strong);
 }
 
+.btn-ghost.has-active-filters {
+  background: var(--blue-soft);
+  border-color: var(--blue-border);
+  color: var(--accent-text);
+}
+
 .btn-danger {
   background: var(--rose);
   color: #ffffff;
