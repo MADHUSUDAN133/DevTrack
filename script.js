@@ -2238,6 +2238,35 @@
   /* ------------------------------------------------------------------------
      Quick Command Palette (Ctrl+Shift+P)
      ------------------------------------------------------------------------ */
+  function copyWorkspaceSummaryMarkdown() {
+    const stats = computeStats(state.tasks);
+    const activeHigh = state.tasks.filter((t) => t.priority === 'High' && t.status !== 'Completed');
+    const lines = [
+      `## DevTrack Sprint Summary (${formatHeaderDate(new Date())})`,
+      `- **Total Tasks:** ${stats.total}`,
+      `- **Pending (To Do):** ${stats.todo}`,
+      `- **In Progress:** ${stats.inProgress}`,
+      `- **Completed:** ${stats.completed} (${stats.completionPct}%)`,
+      `- **Overdue:** ${stats.overdueTasks.length} | **Due Today:** ${stats.dueTodayTasks.length}`
+    ];
+    if (activeHigh.length > 0) {
+      lines.push('', '### Active High Priority');
+      activeHigh.forEach((task) => {
+        lines.push(`- [${task.status}] ${task.title} (Due: ${formatDisplayDate(task.dueDate)})`);
+      });
+    }
+    const markdown = lines.join('\n');
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard
+        .writeText(markdown)
+        .then(() => showToast('Sprint summary copied as Markdown.', 'success'))
+        .catch(() => showToast('Clipboard permission unavailable in this browser.', 'warning'));
+      return;
+    }
+    showToast('Clipboard API unavailable in this browser.', 'warning');
+  }
+
   function getPaletteCommands() {
     const isLight = state.settings.theme === 'light';
     const isBoard = state.settings.taskLayout === 'board';
@@ -2316,6 +2345,13 @@
         icon: 'timer',
         hint: 'Timer',
         run: () => toggleFocusTimer()
+      },
+      {
+        id: 'copy-summary',
+        label: 'Copy Sprint Summary (Markdown)',
+        icon: 'copy',
+        hint: 'Clipboard',
+        run: () => copyWorkspaceSummaryMarkdown()
       },
       {
         id: 'export-json',
