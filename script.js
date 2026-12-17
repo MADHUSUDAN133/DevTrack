@@ -1365,6 +1365,17 @@
     dom.filterPriority.value = state.filters.priority;
     dom.filterSort.value = state.filters.sort;
 
+    let activeFilterCount = 0;
+    if (state.filters.search.trim()) activeFilterCount += 1;
+    if (viewName !== 'completed' && state.filters.status !== 'all') activeFilterCount += 1;
+    if (state.filters.priority !== 'all') activeFilterCount += 1;
+    if (state.filters.category !== 'all') activeFilterCount += 1;
+    const resetLabel = dom.resetFiltersBtn.querySelector('span');
+    if (resetLabel) {
+      resetLabel.textContent = activeFilterCount > 0 ? `Reset (${activeFilterCount})` : 'Reset';
+    }
+    dom.resetFiltersBtn.classList.toggle('has-active-filters', activeFilterCount > 0);
+
     if (useKanban && state.tasks.length > 0) {
       dom.tasksEmptyState.hidden = true;
       dom.tasksGrid.hidden = true;
