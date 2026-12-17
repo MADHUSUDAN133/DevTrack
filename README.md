@@ -37,8 +37,8 @@ A modern, responsive SaaS-style productivity dashboard designed for software dev
   - Populates 6 realistic developer sample tasks on **first launch only**—deleting tasks preserves an empty workspace across refreshes without re-seeding unexpectedly.
   - **Export JSON** backups and **Import JSON** files with automatic validation plus **Merge New** or **Replace All** modes.
 - **Quick Command Palette & Keyboard Shortcuts**
-  - Open the Command Palette (`Ctrl+Shift+P` or the header terminal icon) to jump between views, toggle layouts, switch themes, start the Focus Timer, or export JSON.
-  - Supports `Ctrl+K` (Search), `Alt+N` (New Task), `Alt+D` (Dark/Light Mode), `Alt+T` (Focus Timer), `Alt+G` (Grid/Board), `Alt+1..5` (Switch Views), and `Esc` (Close active modals/popovers or clear focused search), with a full shortcuts reference in **Settings**.
+  - Open the Command Palette (`Ctrl+Shift+P` or the header terminal icon) to jump between views, toggle layouts, switch themes, start the Focus Timer, copy a **Markdown Sprint Summary**, or export JSON.
+  - Supports `Ctrl+K` (Search), `Alt+N` (New Task), `Alt+D` (Dark/Light Mode), `Alt+T` (Focus Timer), `Alt+G` (Grid/Board), `Alt+1..5` (Switch Views), `Alt+R` (Reset Filters), and `Esc` (Close active modals/popovers or clear focused search), with a full shortcuts reference in **Settings**.
 - **Customization, Accessibility & Print Support**
   - Quick **Dark / Light Mode** toggle button in the top header plus **Settings** view supporting developer profile editing, workflow alert toggles, and three switchable themes (**Deep Navy**, **Midnight Obsidian**, and **Slate Light**).
   - Keyboard `:focus-visible` indicators, `prefers-reduced-motion` support, and a clean `@media print` report stylesheet.
@@ -57,6 +57,7 @@ A modern, responsive SaaS-style productivity dashboard designed for software dev
 | `Alt + T` | Start or pause the Focus Timer |
 | `Alt + G` | Toggle Grid / Kanban Board layout |
 | `Alt + 1..5` | Jump between Dashboard, All Tasks, My Tasks, Completed, and Settings |
+| `Alt + R` | Reset search and active task filters |
 | `Esc` | Close active modal/popover or clear focused search |
 
 ---
