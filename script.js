@@ -3016,6 +3016,9 @@
         const viewOrder = ['dashboard', 'all-tasks', 'my-tasks', 'completed', 'settings'];
         const targetView = viewOrder[Number(event.key) - 1];
         if (targetView) switchView(targetView);
+      } else if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'r') {
+        event.preventDefault();
+        resetFilters();
       }
     });
   }
