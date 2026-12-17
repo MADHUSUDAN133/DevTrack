@@ -1179,8 +1179,11 @@
       previewTasks = sortTasks(state.tasks, 'newest').slice(0, 6);
     } else {
       dom.dashboardTasksHeading.textContent = 'Focus & Active Tasks';
-      dom.dashboardTasksSubheading.textContent = 'Prioritized by deadlines and urgency';
       const activeOnly = state.tasks.filter((t) => t.status !== 'Completed');
+      dom.dashboardTasksSubheading.textContent =
+        activeOnly.length > 0
+          ? `Prioritized by deadlines and urgency • ${activeOnly.length} active remaining`
+          : 'Prioritized by deadlines and urgency';
       previewTasks = sortTasks(activeOnly.length > 0 ? activeOnly : state.tasks, 'deadline').slice(0, 6);
     }
 
