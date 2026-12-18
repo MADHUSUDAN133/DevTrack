@@ -63,9 +63,12 @@
   /* ------------------------------------------------------------------------
      Application State
      ------------------------------------------------------------------------ */
+  const VALID_VIEWS = ['dashboard', 'all-tasks', 'my-tasks', 'completed', 'settings'];
+
   const state = {
     tasks: [],
     settings: { ...DEFAULT_SETTINGS },
+    activeScreen: 'landing',
     activeView: 'dashboard',
     dashboardTab: 'focus',
     filters: {
@@ -98,6 +101,18 @@
   const dom = {};
 
   function cacheDOM() {
+    // Landing & App Screens
+    dom.landingPage = document.getElementById('landing-page');
+    dom.appShell = document.getElementById('app-shell');
+    dom.landingBrandLink = document.getElementById('landing-brand-link');
+    dom.landingThemeBtn = document.getElementById('landing-theme-btn');
+    dom.landingNavEnterBtn = document.getElementById('landing-nav-enter-btn');
+    dom.heroOpenWorkspaceBtn = document.getElementById('hero-open-workspace-btn');
+    dom.heroOpenBoardBtn = document.getElementById('hero-open-board-btn');
+    dom.landingLaunchBtn = document.getElementById('landing-launch-btn');
+    dom.footerEnterBtn = document.getElementById('footer-enter-btn');
+    dom.sidebarHomeBtn = document.getElementById('sidebar-home-btn');
+
     // Navigation & Shell
     dom.sidebar = document.getElementById('sidebar');
     dom.sidebarBackdrop = document.getElementById('sidebar-backdrop');
@@ -747,16 +762,18 @@
 
     const themeColorMeta = document.querySelector('meta[name="theme-color"]');
     if (themeColorMeta) {
-      const themeColors = { navy: '#060b16', obsidian: '#04060b', light: '#f1f5f9' };
-      themeColorMeta.setAttribute('content', themeColors[safeTheme] || '#060b16');
+      const themeColors = { navy: '#0b0d12', obsidian: '#050608', light: '#f7f8fa' };
+      themeColorMeta.setAttribute('content', themeColors[safeTheme] || '#0b0d12');
     }
 
-    if (dom.themeToggleBtn) {
-      const nextLabel = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
-      dom.themeToggleBtn.setAttribute('aria-label', nextLabel);
-      dom.themeToggleBtn.setAttribute('title', nextLabel);
-      dom.themeToggleBtn.innerHTML = `<i data-lucide="${isDark ? 'sun' : 'moon'}"></i>`;
-    }
+    const nextLabel = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+    const nextIconMarkup = `<i data-lucide="${isDark ? 'sun' : 'moon'}"></i>`;
+    [dom.themeToggleBtn, dom.landingThemeBtn].forEach((btn) => {
+      if (!btn) return;
+      btn.setAttribute('aria-label', nextLabel);
+      btn.setAttribute('title', nextLabel);
+      btn.innerHTML = nextIconMarkup;
+    });
 
     dom.themeOptionCards.forEach((card) => {
       const isActive = card.dataset.themeChoice === safeTheme;
@@ -1159,7 +1176,7 @@
     } else if (stats.highActive > 0) {
       dom.priorityInsightText.textContent = `${stats.highActive} active high-priority task${stats.highActive === 1 ? '' : 's'} in your queue.`;
     } else {
-      dom.priorityInsightText.textContent = 'All high-priority tasks are completed!';
+      dom.priorityInsightText.textContent = 'No active high-priority tasks remaining.';
     }
 
     // 6. Dashboard Task Preview (or Live Search Results if header search active)
@@ -1455,7 +1472,7 @@
 
     dom.sidebarProgressPct.textContent = `${stats.completionPct}%`;
     dom.sidebarProgressFill.style.width = `${stats.completionPct}%`;
-    dom.sidebarProgressNote.textContent = `${stats.completed} of ${stats.total} tasks completed`;
+    dom.sidebarProgressNote.textContent = `${stats.completed} of ${stats.total} completed`;
 
     dom.settingsStorageSummary.textContent = `${stats.total} task${stats.total === 1 ? '' : 's'} currently stored in Browser LocalStorage.`;
   }
@@ -1624,7 +1641,7 @@
       dom.focusTaskLabel.title = attachedTask.title;
       dom.focusDetachBtn.hidden = false;
     } else {
-      dom.focusTaskLabel.textContent = mode === 'break' ? 'Recharge Break' : 'Free Focus Session';
+      dom.focusTaskLabel.textContent = mode === 'break' ? 'Break Interval' : 'Unlinked Focus Timer';
       dom.focusTaskLabel.title = dom.focusTaskLabel.textContent;
       dom.focusDetachBtn.hidden = true;
     }
@@ -1704,9 +1721,21 @@
   }
 
   function renderApp() {
-    const stats = computeStats(state.tasks);
+    const onLanding = state.activeScreen === 'landing';
+    if (dom.landingPage && dom.appShell) {
+      dom.landingPage.hidden = !onLanding;
+      dom.appShell.hidden = onLanding;
+    }
 
     applyTheme(state.settings.theme);
+
+    if (onLanding) {
+      renderIcons();
+      return;
+    }
+
+    const stats = computeStats(state.tasks);
+
     renderHeaderAndProfile();
     renderSidebarAndStorageSummary(stats);
     renderNotifications(stats);
@@ -1747,13 +1776,60 @@
   /* ------------------------------------------------------------------------
      View Navigation & Mobile Drawer
      ------------------------------------------------------------------------ */
-  function switchView(viewName) {
-    if (!['dashboard', 'all-tasks', 'my-tasks', 'completed', 'settings'].includes(viewName)) {
+  function updateUrlHash(hashName) {
+    const targetHash = `#${hashName}`;
+    if (window.location.hash !== targetHash) {
+      try {
+        history.replaceState(null, '', targetHash);
+      } catch (err) {
+        window.location.hash = targetHash;
+      }
+    }
+  }
+
+  function syncRouteFromHash() {
+    const hash = window.location.hash.replace(/^#/, '').toLowerCase();
+    if (VALID_VIEWS.includes(hash)) {
+      state.activeScreen = 'workspace';
+      state.activeView = hash;
       return;
     }
+    state.activeScreen = 'landing';
+  }
+
+  function enterWorkspace(viewName = 'dashboard', layoutMode = null) {
+    const safeView = VALID_VIEWS.includes(viewName) ? viewName : 'dashboard';
+    state.activeScreen = 'workspace';
+    state.activeView = safeView;
+    if (layoutMode === 'grid' || layoutMode === 'board') {
+      state.settings.taskLayout = layoutMode;
+      saveSettings();
+    }
+    closeMobileSidebar();
+    closeNotificationPopover();
+    updateUrlHash(safeView);
+    renderApp();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function showLandingPage() {
+    state.activeScreen = 'landing';
+    closeMobileSidebar();
+    closeNotificationPopover();
+    updateUrlHash('home');
+    renderApp();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function switchView(viewName) {
+    if (!VALID_VIEWS.includes(viewName)) {
+      return;
+    }
+    state.activeScreen = 'workspace';
     state.activeView = viewName;
     closeMobileSidebar();
     closeNotificationPopover();
+    updateUrlHash(viewName);
     renderApp();
   }
 
@@ -2548,7 +2624,57 @@
     }
   }
 
+  function toggleThemeMode() {
+    const isCurrentlyLight = state.settings.theme === 'light';
+    const nextTheme = isCurrentlyLight ? (state.settings.lastDarkTheme || 'navy') : 'light';
+    state.settings.theme = nextTheme;
+    if (nextTheme !== 'light') {
+      state.settings.lastDarkTheme = nextTheme;
+    }
+    saveSettings();
+    applyTheme(nextTheme);
+    renderIcons();
+    showToast(
+      nextTheme === 'light' ? 'Switched to Light Mode.' : 'Switched to Dark Mode.',
+      'success'
+    );
+  }
+
   function bindEvents() {
+    // Landing Page Navigation & Transitions
+    if (dom.landingBrandLink) {
+      dom.landingBrandLink.addEventListener('click', (event) => {
+        event.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    if (dom.landingThemeBtn) {
+      dom.landingThemeBtn.addEventListener('click', toggleThemeMode);
+    }
+
+    [
+      dom.landingNavEnterBtn,
+      dom.heroOpenWorkspaceBtn,
+      dom.landingLaunchBtn,
+      dom.footerEnterBtn
+    ].forEach((btn) => {
+      if (btn) btn.addEventListener('click', () => enterWorkspace('dashboard'));
+    });
+
+    if (dom.heroOpenBoardBtn) {
+      dom.heroOpenBoardBtn.addEventListener('click', () => enterWorkspace('all-tasks', 'board'));
+    }
+
+    if (dom.sidebarHomeBtn) {
+      dom.sidebarHomeBtn.addEventListener('click', showLandingPage);
+    }
+
+    window.addEventListener('hashchange', () => {
+      syncRouteFromHash();
+      renderApp();
+    });
+
     // Sidebar Navigation
     dom.navItems.forEach((btn) => {
       btn.addEventListener('click', () => switchView(btn.dataset.view));
@@ -2585,21 +2711,7 @@
 
     // Header Dark / Light Mode Quick Toggle
     if (dom.themeToggleBtn) {
-      dom.themeToggleBtn.addEventListener('click', () => {
-        const isCurrentlyLight = state.settings.theme === 'light';
-        const nextTheme = isCurrentlyLight ? (state.settings.lastDarkTheme || 'navy') : 'light';
-        state.settings.theme = nextTheme;
-        if (nextTheme !== 'light') {
-          state.settings.lastDarkTheme = nextTheme;
-        }
-        saveSettings();
-        applyTheme(nextTheme);
-        renderIcons();
-        showToast(
-          nextTheme === 'light' ? 'Switched to Light Mode.' : 'Switched to Dark Mode.',
-          'success'
-        );
-      });
+      dom.themeToggleBtn.addEventListener('click', toggleThemeMode);
     }
 
     // Header Search (synced live with Task Workspace search)
@@ -2988,27 +3100,31 @@
         }
       } else if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'p') {
         event.preventDefault();
+        if (state.activeScreen === 'landing') enterWorkspace('dashboard');
         openCommandPalette();
       } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
+        if (state.activeScreen === 'landing') enterWorkspace('all-tasks');
         dom.headerSearchInput.focus();
         dom.headerSearchInput.select();
       } else if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'n') {
         event.preventDefault();
+        if (state.activeScreen === 'landing') enterWorkspace('all-tasks');
         if (dom.taskModal.hidden && dom.confirmModal.hidden && dom.importModal.hidden && (!dom.commandModal || dom.commandModal.hidden)) {
           openTaskModal();
         }
       } else if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'd') {
         event.preventDefault();
-        if (dom.themeToggleBtn) dom.themeToggleBtn.click();
+        toggleThemeMode();
       } else if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 't') {
         event.preventDefault();
+        if (state.activeScreen === 'landing') enterWorkspace('dashboard');
         toggleFocusTimer();
       } else if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'g') {
         event.preventDefault();
         state.settings.taskLayout = state.settings.taskLayout === 'board' ? 'grid' : 'board';
         saveSettings();
-        if (!['all-tasks', 'my-tasks'].includes(state.activeView)) {
+        if (state.activeScreen === 'landing' || !['all-tasks', 'my-tasks'].includes(state.activeView)) {
           switchView('all-tasks');
         } else {
           renderApp();
@@ -3016,8 +3132,7 @@
         showToast(`Switched to ${state.settings.taskLayout === 'board' ? 'Kanban Board' : 'Grid'} view.`, 'info');
       } else if (event.altKey && !event.ctrlKey && !event.metaKey && ['1', '2', '3', '4', '5'].includes(event.key)) {
         event.preventDefault();
-        const viewOrder = ['dashboard', 'all-tasks', 'my-tasks', 'completed', 'settings'];
-        const targetView = viewOrder[Number(event.key) - 1];
+        const targetView = VALID_VIEWS[Number(event.key) - 1];
         if (targetView) switchView(targetView);
       } else if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'r') {
         event.preventDefault();
@@ -3035,6 +3150,7 @@
     loadTasks();
     loadFocusState();
     state.filters.sort = state.settings.defaultSort || 'newest';
+    syncRouteFromHash();
     bindEvents();
     renderApp();
   }

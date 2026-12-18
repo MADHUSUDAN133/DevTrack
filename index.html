@@ -3,25 +3,208 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#060b16">
+  <meta name="theme-color" content="#0b0d12">
   <meta name="description" content="DevTrack – Developer Task & Progress Manager for organizing coding tasks, managing deadlines, and tracking productivity.">
-  <title>DevTrack – Developer Task & Progress Manager</title>
+  <title>DevTrack – Developer Task &amp; Progress Manager</title>
   <link rel="icon" type="image/svg+xml" href="assets/images/devtrack-logo.svg">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Mobile drawer backdrop -->
+  <!-- ========================================================================
+       LANDING PAGE
+       ======================================================================== -->
+  <div id="landing-page" class="landing-page">
+    <header class="landing-nav-wrap">
+      <div class="landing-nav">
+        <a href="#top" class="brand" id="landing-brand-link" aria-label="DevTrack Home">
+          <img src="assets/images/devtrack-logo.svg" alt="DevTrack logo" class="brand-logo" width="32" height="32">
+          <span class="brand-name">DevTrack</span>
+        </a>
+
+        <nav class="landing-links" aria-label="Landing Navigation">
+          <a href="#landing-features" class="landing-link">Capabilities</a>
+          <a href="#landing-workflow" class="landing-link">Workflow</a>
+          <a href="#landing-shortcuts" class="landing-link">Shortcuts</a>
+        </nav>
+
+        <div class="landing-nav-actions">
+          <button
+            id="landing-theme-btn"
+            class="icon-btn theme-toggle-btn"
+            type="button"
+            aria-label="Switch to Light Mode"
+            title="Toggle Dark / Light Mode"
+          >
+            <i data-lucide="sun"></i>
+          </button>
+          <button id="landing-nav-enter-btn" class="btn btn-primary" type="button">
+            <span>Open Workspace</span>
+            <i data-lucide="arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="landing-main">
+      <!-- Hero Section -->
+      <section class="hero-section" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="hero-eyebrow">LOCAL-FIRST DEVELOPER WORKSPACE</p>
+          <h1 id="hero-title" class="hero-title">Task tracking built for how developers actually work.</h1>
+          <p class="hero-subtitle">
+            Organize coding tasks, monitor deadlines, break work into subtasks, and run focus sprints in a fast browser-native workspace. No accounts, no backend setup, instant LocalStorage persistence.
+          </p>
+
+          <div class="hero-actions">
+            <button id="hero-open-workspace-btn" class="btn btn-primary btn-lg" type="button">
+              <span>Open Workspace</span>
+              <i data-lucide="arrow-right"></i>
+            </button>
+            <button id="hero-open-board-btn" class="btn btn-secondary btn-lg" type="button">
+              <i data-lucide="columns-3"></i>
+              <span>Explore Board View</span>
+            </button>
+          </div>
+
+          <dl class="hero-specs">
+            <div class="hero-spec-item">
+              <dt>Persistence</dt>
+              <dd>Browser LocalStorage</dd>
+            </div>
+            <div class="hero-spec-item">
+              <dt>Layouts</dt>
+              <dd>Grid &amp; Kanban Board</dd>
+            </div>
+            <div class="hero-spec-item">
+              <dt>Stack</dt>
+              <dd>HTML5 · CSS3 · Vanilla JS</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero-visual">
+          <figure class="hero-frame">
+            <img
+              src="assets/images/hero-workspace.jpg"
+              alt="DevTrack Kanban workspace showing To Do, In Progress, and Done task columns with sprint completion bar"
+              class="hero-image"
+              width="1280"
+              height="720"
+            >
+          </figure>
+        </div>
+      </section>
+
+      <!-- Capabilities Strip -->
+      <section id="landing-features" class="landing-section" aria-labelledby="features-heading">
+        <div class="landing-section-head">
+          <p class="section-kicker">CAPABILITIES</p>
+          <h2 id="features-heading" class="landing-section-title">Everything needed to keep engineering sprints on track.</h2>
+          <p class="landing-section-desc">Focused tools designed for daily coding work without bloated project management overhead.</p>
+        </div>
+
+        <div class="capabilities-grid">
+          <article class="capability-cell">
+            <div class="capability-icon"><i data-lucide="columns-3"></i></div>
+            <h3 class="capability-title">Grid &amp; Kanban Views</h3>
+            <p class="capability-desc">Switch seamlessly between filterable card grids and drag-and-drop columns for To Do, In Progress, and Completed.</p>
+          </article>
+
+          <article class="capability-cell">
+            <div class="capability-icon"><i data-lucide="list-checks"></i></div>
+            <h3 class="capability-title">Subtasks &amp; Deadlines</h3>
+            <p class="capability-desc">Break tasks into checklist steps, toggle subtasks inline, and surface overdue or due-today work immediately.</p>
+          </article>
+
+          <article class="capability-cell">
+            <div class="capability-icon"><i data-lucide="timer"></i></div>
+            <h3 class="capability-title">Focus Sprint Timer</h3>
+            <p class="capability-desc">Run 25-minute coding sprints linked directly to active tasks, with persistent countdown state across refreshes.</p>
+          </article>
+
+          <article class="capability-cell">
+            <div class="capability-icon"><i data-lucide="database"></i></div>
+            <h3 class="capability-title">LocalStorage &amp; JSON</h3>
+            <p class="capability-desc">Runs offline directly from index.html with automatic saving and validated JSON export, merge, or restore backups.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Workflow & Keyboard Shortcuts Section -->
+      <section id="landing-workflow" class="landing-section" aria-labelledby="workflow-heading">
+        <div class="workflow-split" id="landing-shortcuts">
+          <div class="workflow-copy">
+            <p class="section-kicker">KEYBOARD-FIRST WORKFLOW</p>
+            <h2 id="workflow-heading" class="landing-section-title">Move through tasks without leaving the keyboard.</h2>
+            <p class="landing-section-desc">
+              Jump directly to search, trigger the command palette, toggle Kanban columns, or start a focus sprint in a single keystroke.
+            </p>
+            <div class="workflow-cta-row">
+              <button id="landing-launch-btn" class="btn btn-primary" type="button">
+                <span>Launch Dashboard</span>
+                <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="workflow-keys-card" aria-label="Supported Keyboard Shortcuts">
+            <div class="keybind-row">
+              <span>Search tasks by title</span>
+              <kbd class="shortcut-kbd">Ctrl + K</kbd>
+            </div>
+            <div class="keybind-row">
+              <span>Open Command Palette</span>
+              <kbd class="shortcut-kbd">Ctrl + Shift + P</kbd>
+            </div>
+            <div class="keybind-row">
+              <span>Create a new task</span>
+              <kbd class="shortcut-kbd">Alt + N</kbd>
+            </div>
+            <div class="keybind-row">
+              <span>Toggle Grid / Kanban Board</span>
+              <kbd class="shortcut-kbd">Alt + G</kbd>
+            </div>
+            <div class="keybind-row">
+              <span>Start or pause Focus Timer</span>
+              <kbd class="shortcut-kbd">Alt + T</kbd>
+            </div>
+            <div class="keybind-row">
+              <span>Switch workspace views</span>
+              <kbd class="shortcut-kbd">Alt + 1..5</kbd>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="landing-footer">
+      <div class="landing-footer-inner">
+        <div class="landing-footer-brand">
+          <img src="assets/images/devtrack-logo.svg" alt="" class="brand-logo-sm" width="20" height="20">
+          <span>DevTrack — Developer Task &amp; Progress Manager</span>
+        </div>
+        <div class="landing-footer-meta">
+          <span>HTML5 · CSS3 · Vanilla JS</span>
+          <button id="footer-enter-btn" class="btn btn-ghost btn-sm" type="button">Open Workspace</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========================================================================
+       APPLICATION WORKSPACE SHELL
+       ======================================================================== -->
   <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
 
-  <div class="app-shell">
+  <div id="app-shell" class="app-shell" hidden>
     <!-- Sidebar Navigation -->
     <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
       <div class="sidebar-header">
         <a href="#dashboard" class="brand" id="brand-home-link" aria-label="DevTrack Dashboard">
-          <img src="assets/images/devtrack-logo.svg" alt="DevTrack logo" class="brand-logo" width="36" height="36">
+          <img src="assets/images/devtrack-logo.svg" alt="DevTrack logo" class="brand-logo" width="30" height="30">
           <div class="brand-text">
             <span class="brand-name">DevTrack</span>
-            <span class="brand-tag">Dev Workspace</span>
+            <span class="brand-tag">Task Manager</span>
           </div>
         </a>
         <button id="sidebar-close-btn" class="icon-btn mobile-only" type="button" aria-label="Close navigation menu">
@@ -30,7 +213,7 @@
       </div>
 
       <nav class="sidebar-nav" aria-label="Workspace Sections">
-        <span class="nav-section-label">Workspace</span>
+        <span class="nav-section-label">Views</span>
 
         <button class="nav-item active" type="button" data-view="dashboard" aria-current="page">
           <span class="nav-item-left">
@@ -63,12 +246,19 @@
           <span class="nav-badge" id="nav-badge-completed">0</span>
         </button>
 
-        <span class="nav-section-label nav-section-spacer">Preferences</span>
+        <span class="nav-section-label nav-section-spacer">System</span>
 
         <button class="nav-item" type="button" data-view="settings">
           <span class="nav-item-left">
             <i data-lucide="settings"></i>
             <span>Settings</span>
+          </span>
+        </button>
+
+        <button id="sidebar-home-btn" class="nav-item" type="button">
+          <span class="nav-item-left">
+            <i data-lucide="home"></i>
+            <span>Overview Page</span>
           </span>
         </button>
       </nav>
@@ -95,7 +285,7 @@
           </div>
 
           <div class="focus-task-row">
-            <span id="focus-task-label" class="focus-task-label" title="Free Focus Session">Free Focus Session</span>
+            <span id="focus-task-label" class="focus-task-label" title="No task attached">No task attached</span>
             <button id="focus-detach-btn" class="focus-detach-btn" type="button" aria-label="Detach task from timer" title="Detach task" hidden>
               <i data-lucide="x"></i>
             </button>
@@ -114,15 +304,15 @@
           </div>
         </div>
 
-        <div class="sidebar-pulse-card" aria-label="Completion Pulse">
+        <div class="sidebar-pulse-card" aria-label="Completion Progress">
           <div class="pulse-header">
-            <span class="pulse-label">Sprint Progress</span>
+            <span class="pulse-label">Completion</span>
             <span id="sidebar-progress-pct" class="pulse-value">0%</span>
           </div>
           <div class="mini-progress-track" aria-hidden="true">
             <div id="sidebar-progress-fill" class="mini-progress-fill" style="width: 0%;"></div>
           </div>
-          <p id="sidebar-progress-note" class="pulse-note">0 of 0 tasks completed</p>
+          <p id="sidebar-progress-note" class="pulse-note">0 of 0 completed</p>
         </div>
       </div>
     </aside>
@@ -147,7 +337,7 @@
             <input
               id="header-search-input"
               type="search"
-              placeholder="Search tasks by title..."
+              placeholder="Search tasks..."
               aria-label="Search tasks by title"
               aria-keyshortcuts="Control+K"
               autocomplete="off"
@@ -245,7 +435,7 @@
                 <i data-lucide="triangle-alert"></i>
               </span>
               <div>
-                <strong id="deadline-banner-title" class="deadline-banner-title">Attention needed</strong>
+                <strong id="deadline-banner-title" class="deadline-banner-title">Deadline notice</strong>
                 <p id="deadline-banner-text" class="deadline-banner-text"></p>
               </div>
             </div>
@@ -255,70 +445,60 @@
             </button>
           </div>
 
-          <!-- Statistics Cards -->
+          <!-- Unified Statistics Strip -->
           <section class="stats-grid" aria-label="Task Statistics">
             <article class="stat-card">
               <div class="stat-card-top">
                 <span class="stat-label">Total Tasks</span>
-                <span class="stat-icon stat-icon-blue">
-                  <i data-lucide="layers"></i>
-                </span>
+                <span class="stat-icon"><i data-lucide="layers"></i></span>
               </div>
               <div class="stat-value-row">
                 <strong id="stat-total" class="stat-value">0</strong>
-                <span class="stat-meta">All tracked items</span>
+                <span class="stat-meta">Tracked</span>
               </div>
             </article>
 
             <article class="stat-card">
               <div class="stat-card-top">
-                <span class="stat-label">Pending Tasks</span>
-                <span class="stat-icon stat-icon-violet">
-                  <i data-lucide="clock"></i>
-                </span>
+                <span class="stat-label">Pending</span>
+                <span class="stat-icon"><i data-lucide="clock"></i></span>
               </div>
               <div class="stat-value-row">
                 <strong id="stat-pending" class="stat-value">0</strong>
-                <span class="stat-meta">To Do queue</span>
+                <span class="stat-meta">To Do</span>
               </div>
             </article>
 
             <article class="stat-card">
               <div class="stat-card-top">
                 <span class="stat-label">In Progress</span>
-                <span class="stat-icon stat-icon-cyan">
-                  <i data-lucide="zap"></i>
-                </span>
+                <span class="stat-icon"><i data-lucide="activity"></i></span>
               </div>
               <div class="stat-value-row">
                 <strong id="stat-in-progress" class="stat-value">0</strong>
-                <span class="stat-meta">Active development</span>
+                <span class="stat-meta">Active</span>
               </div>
             </article>
 
             <article class="stat-card">
               <div class="stat-card-top">
-                <span class="stat-label">Completed Tasks</span>
-                <span class="stat-icon stat-icon-emerald">
-                  <i data-lucide="circle-check"></i>
-                </span>
+                <span class="stat-label">Completed</span>
+                <span class="stat-icon"><i data-lucide="circle-check"></i></span>
               </div>
               <div class="stat-value-row">
                 <strong id="stat-completed" class="stat-value">0</strong>
-                <span class="stat-meta">Shipped &amp; done</span>
+                <span class="stat-meta">Done</span>
               </div>
             </article>
 
             <article class="stat-card stat-card-highlight">
               <div class="stat-card-top">
-                <span class="stat-label">Completion Rate</span>
-                <span class="stat-icon stat-icon-gradient">
-                  <i data-lucide="trending-up"></i>
-                </span>
+                <span class="stat-label">Completion</span>
+                <span class="stat-icon"><i data-lucide="trending-up"></i></span>
               </div>
               <div class="stat-value-row">
                 <strong id="stat-completion" class="stat-value">0%</strong>
-                <span id="stat-completion-meta" class="stat-meta">Overall progress</span>
+                <span id="stat-completion-meta" class="stat-meta">0/0 done</span>
               </div>
             </article>
           </section>
@@ -329,8 +509,8 @@
             <article class="panel-card completion-card">
               <div class="panel-header">
                 <div>
-                  <h2 class="panel-title">Overall Completion</h2>
-                  <p class="panel-subtitle">Real-time sprint completion ratio</p>
+                  <h2 class="panel-title">Completion</h2>
+                  <p class="panel-subtitle">Completed tasks out of total tracked work</p>
                 </div>
                 <span id="viz-completion-pill" class="badge badge-accent">0% Done</span>
               </div>
@@ -365,8 +545,8 @@
             <article class="panel-card">
               <div class="panel-header">
                 <div>
-                  <h2 class="panel-title">Status Distribution</h2>
-                  <p class="panel-subtitle">Breakdown across workflow stages</p>
+                  <h2 class="panel-title">Status Breakdown</h2>
+                  <p class="panel-subtitle">Distribution across workflow stages</p>
                 </div>
                 <span class="panel-header-icon"><i data-lucide="chart-pie"></i></span>
               </div>
@@ -388,10 +568,10 @@
                 <div class="distribution-list" id="status-distribution-list">
                   <div class="dist-row">
                     <div class="dist-row-head">
-                      <span class="dist-label"><span class="dot dot-violet"></span>To Do</span>
+                      <span class="dist-label"><span class="dot dot-slate"></span>To Do</span>
                       <span class="dist-numbers" id="dist-todo-val">0 (0%)</span>
                     </div>
-                    <div class="dist-bar-track"><div id="dist-todo-bar" class="dist-bar-fill fill-violet" style="width: 0%;"></div></div>
+                    <div class="dist-bar-track"><div id="dist-todo-bar" class="dist-bar-fill fill-slate" style="width: 0%;"></div></div>
                   </div>
                   <div class="dist-row">
                     <div class="dist-row-head">
@@ -415,8 +595,8 @@
             <article class="panel-card">
               <div class="panel-header">
                 <div>
-                  <h2 class="panel-title">Priority Distribution</h2>
-                  <p class="panel-subtitle">Task load by urgency level</p>
+                  <h2 class="panel-title">Priority Load</h2>
+                  <p class="panel-subtitle">Task count by urgency level</p>
                 </div>
                 <span class="panel-header-icon"><i data-lucide="chart-column"></i></span>
               </div>
@@ -424,33 +604,30 @@
               <div class="distribution-list priority-dist-list">
                 <div class="dist-row">
                   <div class="dist-row-head">
-                    <span class="dist-label"><span class="dot dot-rose"></span>High Priority</span>
+                    <span class="dist-label"><span class="dot dot-rose"></span>High</span>
                     <span class="dist-numbers" id="dist-high-val">0 (0%)</span>
                   </div>
-                  <div class="dist-bar-track dist-bar-lg"><div id="dist-high-bar" class="dist-bar-fill fill-rose" style="width: 0%;"></div></div>
+                  <div class="dist-bar-track"><div id="dist-high-bar" class="dist-bar-fill fill-rose" style="width: 0%;"></div></div>
                 </div>
 
                 <div class="dist-row">
                   <div class="dist-row-head">
-                    <span class="dist-label"><span class="dot dot-amber"></span>Medium Priority</span>
+                    <span class="dist-label"><span class="dot dot-amber"></span>Medium</span>
                     <span class="dist-numbers" id="dist-medium-val">0 (0%)</span>
                   </div>
-                  <div class="dist-bar-track dist-bar-lg"><div id="dist-medium-bar" class="dist-bar-fill fill-amber" style="width: 0%;"></div></div>
+                  <div class="dist-bar-track"><div id="dist-medium-bar" class="dist-bar-fill fill-amber" style="width: 0%;"></div></div>
                 </div>
 
                 <div class="dist-row">
                   <div class="dist-row-head">
-                    <span class="dist-label"><span class="dot dot-emerald"></span>Low Priority</span>
+                    <span class="dist-label"><span class="dot dot-emerald"></span>Low</span>
                     <span class="dist-numbers" id="dist-low-val">0 (0%)</span>
                   </div>
-                  <div class="dist-bar-track dist-bar-lg"><div id="dist-low-bar" class="dist-bar-fill fill-emerald" style="width: 0%;"></div></div>
+                  <div class="dist-bar-track"><div id="dist-low-bar" class="dist-bar-fill fill-emerald" style="width: 0%;"></div></div>
                 </div>
               </div>
 
-              <div class="priority-insight">
-                <i data-lucide="sparkles"></i>
-                <span id="priority-insight-text">Add tasks to analyze priority workload.</span>
-              </div>
+              <p id="priority-insight-text" class="priority-summary-note">Add tasks to view active priority load.</p>
             </article>
           </section>
 
@@ -577,7 +754,7 @@
           <div class="view-header-bar">
             <div class="view-header-info">
               <h2 id="settings-view-title" class="view-title">Workspace Settings</h2>
-              <p class="view-subtitle">Customize your developer profile, visual theme, workflow preferences, and local data.</p>
+              <p class="view-subtitle">Customize your developer profile, theme surface, workflow alerts, and local data.</p>
             </div>
           </div>
 
@@ -588,7 +765,7 @@
                 <span class="settings-icon"><i data-lucide="user"></i></span>
                 <div>
                   <h3 class="panel-title">Developer Profile</h3>
-                  <p class="panel-subtitle">Displayed in your dashboard header and workspace</p>
+                  <p class="panel-subtitle">Displayed in your workspace header</p>
                 </div>
               </div>
 
@@ -616,7 +793,7 @@
                 <span class="settings-icon"><i data-lucide="palette"></i></span>
                 <div>
                   <h3 class="panel-title">Theme Preference</h3>
-                  <p class="panel-subtitle">Choose your preferred DevTrack surface palette</p>
+                  <p class="panel-subtitle">Choose your preferred surface palette</p>
                 </div>
               </div>
 
@@ -626,8 +803,8 @@
                     <span></span><span></span><span></span>
                   </div>
                   <div class="theme-info">
-                    <strong>Deep Navy</strong>
-                    <span>Signature dark blue &amp; violet SaaS theme</span>
+                    <strong>Graphite Dark</strong>
+                    <span>Neutral obsidian canvas with cobalt accents</span>
                   </div>
                   <i data-lucide="check" class="theme-check"></i>
                 </button>
@@ -637,8 +814,8 @@
                     <span></span><span></span><span></span>
                   </div>
                   <div class="theme-info">
-                    <strong>Midnight Obsidian</strong>
-                    <span>High-contrast ultra-dark coding focus</span>
+                    <strong>Pitch Black</strong>
+                    <span>High-contrast pure dark surface</span>
                   </div>
                   <i data-lucide="check" class="theme-check"></i>
                 </button>
@@ -648,8 +825,8 @@
                     <span></span><span></span><span></span>
                   </div>
                   <div class="theme-info">
-                    <strong>Slate Light</strong>
-                    <span>Crisp daylight interface for bright rooms</span>
+                    <strong>Paper Light</strong>
+                    <span>Crisp daylight surface with sharp borders</span>
                   </div>
                   <i data-lucide="check" class="theme-check"></i>
                 </button>
