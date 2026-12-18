@@ -111,6 +111,7 @@
     dom.heroOpenBoardBtn = document.getElementById('hero-open-board-btn');
     dom.landingLaunchBtn = document.getElementById('landing-launch-btn');
     dom.footerEnterBtn = document.getElementById('footer-enter-btn');
+    dom.landingStorageSummary = document.getElementById('landing-storage-summary');
     dom.sidebarHomeBtn = document.getElementById('sidebar-home-btn');
 
     // Navigation & Shell
@@ -1720,6 +1721,16 @@
     renderApp();
   }
 
+  function renderLandingSummary(stats) {
+    if (!dom.landingStorageSummary) return;
+    if (stats.total === 0) {
+      dom.landingStorageSummary.textContent = 'LocalStorage · Empty workspace';
+      return;
+    }
+    const label = stats.total === 1 ? 'task' : 'tasks';
+    dom.landingStorageSummary.textContent = `LocalStorage · ${stats.total} ${label} (${stats.completionPct}% done)`;
+  }
+
   function renderApp() {
     const onLanding = state.activeScreen === 'landing';
     if (dom.landingPage && dom.appShell) {
@@ -1728,13 +1739,13 @@
     }
 
     applyTheme(state.settings.theme);
+    const stats = computeStats(state.tasks);
 
     if (onLanding) {
+      renderLandingSummary(stats);
       renderIcons();
       return;
     }
-
-    const stats = computeStats(state.tasks);
 
     renderHeaderAndProfile();
     renderSidebarAndStorageSummary(stats);
