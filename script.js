@@ -3095,6 +3095,27 @@
       });
     }
 
+    function isEditableTarget(target) {
+      if (!target) return false;
+      const tag = target.tagName ? target.tagName.toLowerCase() : '';
+      return tag === 'input' || tag === 'textarea' || tag === 'select' || Boolean(target.isContentEditable);
+    }
+
+    function hasOpenOverlayModal() {
+      return (
+        !dom.taskModal.hidden ||
+        !dom.confirmModal.hidden ||
+        !dom.importModal.hidden ||
+        Boolean(dom.commandModal && !dom.commandModal.hidden)
+      );
+    }
+
+    function focusHeaderSearch() {
+      if (state.activeScreen === 'landing') enterWorkspace('all-tasks');
+      dom.headerSearchInput.focus();
+      dom.headerSearchInput.select();
+    }
+
     // Global Keyboard Shortcuts
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
@@ -3122,13 +3143,21 @@
         openCommandPalette();
       } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        if (state.activeScreen === 'landing') enterWorkspace('all-tasks');
-        dom.headerSearchInput.focus();
-        dom.headerSearchInput.select();
+        focusHeaderSearch();
+      } else if (
+        event.key === '/' &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey &&
+        !hasOpenOverlayModal() &&
+        !isEditableTarget(event.target)
+      ) {
+        event.preventDefault();
+        focusHeaderSearch();
       } else if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'n') {
         event.preventDefault();
         if (state.activeScreen === 'landing') enterWorkspace('all-tasks');
-        if (dom.taskModal.hidden && dom.confirmModal.hidden && dom.importModal.hidden && (!dom.commandModal || dom.commandModal.hidden)) {
+        if (!hasOpenOverlayModal()) {
           openTaskModal();
         }
       } else if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'd') {
