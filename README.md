@@ -12,6 +12,9 @@ A modern, responsive SaaS-style productivity dashboard designed for software dev
 
 ## Key Features
 
+- **Overview Landing Page & Workspace Navigation**
+  - Opens with a clean product overview and custom workspace illustration showing live `localStorage` task status before jumping directly into the **Dashboard** or **Kanban Board**.
+  - Supports hash-synced views (`#home`, `#dashboard`, `#all-tasks`, `#my-tasks`, `#completed`, `#settings`) across browser reloads and instant switching via sidebar or `Alt + H`.
 - **Interactive Analytics Dashboard**
   - Dynamic statistics cards: **Total Tasks**, **Pending Tasks**, **In Progress**, **Completed Tasks**, and **Completion Rate (%)**.
   - Visual progress indicators: animated **Overall Completion** bar, interactive SVG **Status Distribution** donut chart, and **Priority Distribution** breakdown.
@@ -37,11 +40,11 @@ A modern, responsive SaaS-style productivity dashboard designed for software dev
   - Populates 6 realistic developer sample tasks on **first launch only**—deleting tasks preserves an empty workspace across refreshes without re-seeding unexpectedly.
   - **Export JSON** backups and **Import JSON** files with automatic validation plus **Merge New** or **Replace All** modes.
 - **Quick Command Palette & Keyboard Shortcuts**
-  - Open the Command Palette (`Ctrl+Shift+P` or the header terminal icon) to jump between views, toggle layouts, switch themes, start the Focus Timer, copy a **Markdown Sprint Summary**, or export JSON.
-  - Supports `Ctrl+K` (Search), `Alt+N` (New Task), `Alt+D` (Dark/Light Mode), `Alt+T` (Focus Timer), `Alt+G` (Grid/Board), `Alt+1..5` (Switch Views), `Alt+R` (Reset Filters), and `Esc` (Close active modals/popovers or clear focused search), with a full shortcuts reference in **Settings**.
+  - Open the Command Palette (`Ctrl+Shift+P` or the header terminal icon) to jump between views or return to the Overview Page, toggle layouts, switch themes, start the Focus Timer, copy a **Markdown Sprint Summary**, or export JSON.
+  - Supports `Ctrl+K` or `/` (Search), `Alt+N` (New Task), `Alt+D` (Dark/Light Mode), `Alt+T` (Focus Timer), `Alt+G` (Grid/Board), `Alt+1..5` (Switch Views), `Alt+H` (Toggle Overview Page), `Alt+R` (Reset Filters), and `Esc` (Close active modals/popovers or clear focused search), with a full shortcuts reference in **Settings**.
 - **Customization, Accessibility & Print Support**
-  - Quick **Dark / Light Mode** toggle button in the top header plus **Settings** view supporting developer profile editing, workflow alert toggles, and three switchable themes (**Deep Navy**, **Midnight Obsidian**, and **Slate Light**).
-  - Keyboard `:focus-visible` indicators, `prefers-reduced-motion` support, and a clean `@media print` report stylesheet.
+  - Quick **Dark / Light Mode** toggle button in the top header and landing nav plus **Settings** view supporting developer profile editing, workflow alert toggles, and three switchable themes (**Graphite Dark**, **Pitch Black**, and **Paper Light**).
+  - Keyboard skip-to-content navigation (`Skip to workspace content`), `:focus-visible` indicators, `prefers-reduced-motion` support, and a clean `@media print` report stylesheet.
   - Fully responsive layout with a slide-out mobile navigation drawer for desktop, tablet, and mobile screens.
 
 ---
@@ -50,13 +53,14 @@ A modern, responsive SaaS-style productivity dashboard designed for software dev
 
 | Shortcut | Action |
 | :--- | :--- |
-| `Ctrl + K` (or `Cmd + K`) | Focus task title search |
+| `Ctrl + K` / `/` | Focus task title search |
 | `Ctrl + Shift + P` | Open Quick Command Palette |
 | `Alt + N` | Create a new task |
 | `Alt + D` | Toggle Dark / Light mode |
 | `Alt + T` | Start or pause the Focus Timer |
 | `Alt + G` | Toggle Grid / Kanban Board layout |
 | `Alt + 1..5` | Jump between Dashboard, All Tasks, My Tasks, Completed, and Settings |
+| `Alt + H` | Toggle between Overview landing page and workspace |
 | `Alt + R` | Reset search and active task filters |
 | `Esc` | Close active modal/popover or clear focused search |
 
@@ -85,7 +89,8 @@ DevTrack/
 │
 └── assets/
     └── images/
-        └── devtrack-logo.svg   # Brand logo and favicon
+        ├── devtrack-logo.svg   # Brand logo and favicon
+        └── hero-workspace.jpg  # Landing page hero illustration
 ```
 
 ---
@@ -118,7 +123,9 @@ Double-click `index.html` in your file explorer, or drag `index.html` into Chrom
 
 ## Screenshots
 
-> *Add screenshots of your running DevTrack workspace inside `assets/images/` and link them below.*
+![DevTrack Workspace Preview](assets/images/hero-workspace.jpg)
+
+> *Add additional workspace screenshots inside `assets/images/` and link them below.*
 
 | Dashboard Overview | Task Management & Filters |
 | :---: | :---: |
