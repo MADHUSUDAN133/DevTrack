@@ -2394,6 +2394,13 @@
         run: () => switchView('settings')
       },
       {
+        id: 'nav-overview',
+        label: 'Go to Overview Page',
+        icon: 'home',
+        hint: 'View',
+        run: () => showLandingPage()
+      },
+      {
         id: 'toggle-layout',
         label: isBoard ? 'Switch Tasks to Grid View' : 'Switch Tasks to Kanban Board',
         icon: isBoard ? 'layout-grid' : 'columns-3',
@@ -3137,6 +3144,13 @@
       } else if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'r') {
         event.preventDefault();
         resetFilters();
+      } else if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'h') {
+        event.preventDefault();
+        if (state.activeScreen === 'landing') {
+          enterWorkspace(state.activeView);
+        } else {
+          showLandingPage();
+        }
       }
     });
   }
