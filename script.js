@@ -1068,7 +1068,7 @@
         ${
           showRestoreSampleBtn
             ? `<button type="button" class="btn btn-ghost" data-empty-action="restore-sample">
-                 <i data-lucide="sparkles"></i>
+                 <i data-lucide="rotate-ccw"></i>
                  <span>Load Sample Tasks</span>
                </button>`
             : ''
