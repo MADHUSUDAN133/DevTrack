@@ -2037,13 +2037,17 @@
     dom.importMergeBtn.focus();
   }
 
+  function restoreLastFocus() {
+    if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === 'function') {
+      state.lastFocusedElement.focus();
+    }
+    state.lastFocusedElement = null;
+  }
+
   function closeImportModal() {
     dom.importModal.hidden = true;
     state.pendingImportedTasks = [];
-    if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === 'function') {
-      state.lastFocusedElement.focus();
-      state.lastFocusedElement = null;
-    }
+    restoreLastFocus();
   }
 
   function applyImportedTasks(mode, importedTasks) {
@@ -2223,10 +2227,7 @@
   function closeTaskModal() {
     dom.taskModal.hidden = true;
     clearTaskFormErrors();
-    if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === 'function') {
-      state.lastFocusedElement.focus();
-      state.lastFocusedElement = null;
-    }
+    restoreLastFocus();
   }
 
   function validateTaskForm() {
@@ -2319,10 +2320,7 @@
   function closeConfirmDialog() {
     dom.confirmModal.hidden = true;
     state.confirmCallback = null;
-    if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === 'function') {
-      state.lastFocusedElement.focus();
-      state.lastFocusedElement = null;
-    }
+    restoreLastFocus();
   }
 
   /* ------------------------------------------------------------------------
@@ -2517,10 +2515,7 @@
   function closeCommandPalette() {
     if (!dom.commandModal) return;
     dom.commandModal.hidden = true;
-    if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === 'function') {
-      state.lastFocusedElement.focus();
-      state.lastFocusedElement = null;
-    }
+    restoreLastFocus();
   }
 
   function executeCommandById(commandId) {
