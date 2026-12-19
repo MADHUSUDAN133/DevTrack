@@ -2134,14 +2134,18 @@
   /* ------------------------------------------------------------------------
      Modals & Validation
      ------------------------------------------------------------------------ */
+  function clearFieldError(inputEl, errorEl) {
+    if (inputEl) inputEl.classList.remove('is-invalid');
+    if (errorEl) {
+      errorEl.textContent = '';
+      errorEl.hidden = true;
+    }
+  }
+
   function clearTaskFormErrors() {
-    [dom.taskTitleInput, dom.taskStartDateInput, dom.taskDueDateInput].forEach((input) => {
-      input.classList.remove('is-invalid');
-    });
-    [dom.errorTaskTitle, dom.errorTaskStartDate, dom.errorTaskDueDate].forEach((errEl) => {
-      errEl.textContent = '';
-      errEl.hidden = true;
-    });
+    clearFieldError(dom.taskTitleInput, dom.errorTaskTitle);
+    clearFieldError(dom.taskStartDateInput, dom.errorTaskStartDate);
+    clearFieldError(dom.taskDueDateInput, dom.errorTaskDueDate);
   }
 
   function setFieldError(inputEl, errorEl, message) {
@@ -3083,6 +3087,26 @@
 
     // Task Modal Events
     dom.taskForm.addEventListener('submit', handleTaskFormSubmit);
+    [
+      [dom.taskTitleInput, dom.errorTaskTitle],
+      [dom.taskStartDateInput, dom.errorTaskStartDate],
+      [dom.taskDueDateInput, dom.errorTaskDueDate],
+      [dom.settingsName, dom.errorSettingsName]
+    ].forEach(([inputEl, errorEl]) => {
+      if (!inputEl) return;
+      const onFieldEdit = () => {
+        clearFieldError(inputEl, errorEl);
+        if (
+          inputEl === dom.taskStartDateInput &&
+          dom.taskDueDateInput.value &&
+          dom.taskDueDateInput.value >= dom.taskStartDateInput.value
+        ) {
+          clearFieldError(dom.taskDueDateInput, dom.errorTaskDueDate);
+        }
+      };
+      inputEl.addEventListener('input', onFieldEdit);
+      inputEl.addEventListener('change', onFieldEdit);
+    });
     dom.taskModalClose.addEventListener('click', closeTaskModal);
     dom.taskModalCancel.addEventListener('click', closeTaskModal);
     dom.taskModal.addEventListener('click', (event) => {
