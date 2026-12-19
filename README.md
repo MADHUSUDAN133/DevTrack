@@ -18,14 +18,14 @@ A modern, responsive SaaS-style productivity dashboard designed for software dev
 - **Interactive Analytics Dashboard**
   - Dynamic statistics cards: **Total Tasks**, **Pending Tasks**, **In Progress**, **Completed Tasks**, and **Completion Rate (%)**.
   - Visual progress indicators: animated **Overall Completion** bar, interactive SVG **Status Distribution** donut chart, and **Priority Distribution** breakdown.
-  - Real-time **Deadline Warning** banner and header **Notification Bell** popover for overdue tasks and tasks due today.
+  - Real-time **Deadline Warning** banner, header **Notification Bell** popover, and task card badges for overdue, due-today, and upcoming (`1–2d`) deadlines.
 - **Complete Task CRUD & Subtasks Management**
   - Create and edit tasks with Title, Description, Category, Priority (`High`, `Medium`, `Low`), Status (`To Do`, `In Progress`, `Completed`), Start Date, Due Date, and **Subtasks Checklists**.
-  - Interactive checklist progress bars directly on task cards so you can toggle subtasks in one click.
+  - Interactive checklist progress bars directly on task cards plus clickable category and priority badges to filter the board instantly.
   - One-click **Duplicate Task** action that clones a task and its subtasks into `To Do`.
   - Inline quick status selector directly on every task card.
   - Custom confirmation modal before deleting individual tasks, clearing completed tasks, or wiping all data.
-  - Client-side form validation with inline field error messages.
+  - Client-side form validation with inline field error messages that clear live as you type.
 - **Grid & Drag-and-Drop Kanban Board Views**
   - Switch seamlessly between **Grid** and **Kanban Board** (`To Do`, `In Progress`, `Completed`) views inside **All Tasks** and **My Tasks**.
   - Drag and drop task cards across columns to update task status, dashboard metrics, and `localStorage` automatically, or add tasks directly into any column.
@@ -40,7 +40,7 @@ A modern, responsive SaaS-style productivity dashboard designed for software dev
   - Populates 6 realistic developer sample tasks on **first launch only**—deleting tasks preserves an empty workspace across refreshes without re-seeding unexpectedly.
   - **Export JSON** backups and **Import JSON** files with automatic validation plus **Merge New** or **Replace All** modes.
 - **Quick Command Palette & Keyboard Shortcuts**
-  - Open the Command Palette (`Ctrl+Shift+P` or the header terminal icon) to jump between views or return to the Overview Page, toggle layouts, switch themes, start the Focus Timer, copy a **Markdown Sprint Summary**, or export JSON.
+  - Open the Command Palette (`Ctrl+Shift+P` or the header terminal icon) to jump between views, review urgent deadlines, return to the Overview Page, toggle layouts, switch themes, start the Focus Timer, copy a **Markdown Sprint Summary**, or export JSON.
   - Supports `Ctrl+K` or `/` (Search), `Alt+N` (New Task), `Alt+D` (Dark/Light Mode), `Alt+T` (Focus Timer), `Alt+G` (Grid/Board), `Alt+1..5` (Switch Views), `Alt+H` (Toggle Overview Page), `Alt+R` (Reset Filters), and `Esc` (Close active modals/popovers or clear focused search), with a full shortcuts reference in **Settings**.
 - **Customization, Accessibility & Print Support**
   - Quick **Dark / Light Mode** toggle button in the top header and landing nav plus **Settings** view supporting developer profile editing, workflow alert toggles, and three switchable themes (**Graphite Dark**, **Pitch Black**, and **Paper Light**).
