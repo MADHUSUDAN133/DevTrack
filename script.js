@@ -924,6 +924,14 @@
           <span>Due Today</span>
         </span>
       `;
+    } else if (deadline.state === 'upcoming' && deadline.daysDiff <= 2) {
+      const soonText = deadline.daysDiff === 1 ? 'Due Tomorrow' : `Due in ${deadline.daysDiff}d`;
+      deadlinePillHTML = `
+        <span class="deadline-pill deadline-soon" title="${escapeHTML(soonText)}">
+          <i data-lucide="calendar"></i>
+          <span>${escapeHTML(soonText)}</span>
+        </span>
+      `;
     }
 
     const descText = task.description
