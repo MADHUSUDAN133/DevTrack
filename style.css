@@ -3304,6 +3304,19 @@ input[type="search"]::-webkit-search-cancel-button {
   .form-grid-2 {
     grid-template-columns: 1fr;
   }
+
+  .task-action-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .kanban-column-body {
+    min-height: 120px;
+  }
+
+  .command-item {
+    min-height: 44px;
+  }
 }
 
 @media (max-width: 480px) {
