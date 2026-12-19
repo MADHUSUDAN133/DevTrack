@@ -2430,6 +2430,13 @@
         run: () => showLandingPage()
       },
       {
+        id: 'review-deadlines',
+        label: 'Review Urgent Deadlines',
+        icon: 'triangle-alert',
+        hint: 'Filter',
+        run: reviewUrgentDeadlines
+      },
+      {
         id: 'toggle-layout',
         label: isBoard ? 'Switch Tasks to Grid View' : 'Switch Tasks to Kanban Board',
         icon: isBoard ? 'layout-grid' : 'columns-3',
@@ -2675,6 +2682,12 @@
     }
   }
 
+  function reviewUrgentDeadlines() {
+    state.filters.sort = 'deadline';
+    state.filters.status = 'all';
+    switchView('my-tasks');
+  }
+
   function toggleThemeMode() {
     const isCurrentlyLight = state.settings.theme === 'light';
     const nextTheme = isCurrentlyLight ? (state.settings.lastDarkTheme || 'navy') : 'light';
@@ -2812,11 +2825,7 @@
     dom.headerProfileBtn.addEventListener('click', () => switchView('settings'));
 
     // Dashboard Actions
-    dom.reviewUrgentBtn.addEventListener('click', () => {
-      state.filters.sort = 'deadline';
-      state.filters.status = 'all';
-      switchView('my-tasks');
-    });
+    dom.reviewUrgentBtn.addEventListener('click', reviewUrgentDeadlines);
 
     dom.dashTabButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
