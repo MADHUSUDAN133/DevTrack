@@ -964,8 +964,20 @@
       <article class="task-card ${cardStateClass}" data-task-id="${escapeHTML(task.id)}" ${draggable ? 'draggable="true"' : ''}>
         <div class="task-card-badges">
           <div class="task-badges-left">
-            <span class="category-tag">${escapeHTML(task.category)}</span>
-            <span class="priority-badge ${priorityClass}">${escapeHTML(task.priority)}</span>
+            <button
+              type="button"
+              class="category-tag is-interactive"
+              data-action="filter-category"
+              data-filter-value="${escapeHTML(task.category)}"
+              title="Filter by category: ${escapeHTML(task.category)}"
+            >${escapeHTML(task.category)}</button>
+            <button
+              type="button"
+              class="priority-badge ${priorityClass} is-interactive"
+              data-action="filter-priority"
+              data-filter-value="${escapeHTML(task.priority)}"
+              title="Filter by priority: ${escapeHTML(task.priority)}"
+            >${escapeHTML(task.priority)}</button>
           </div>
           ${deadlinePillHTML}
         </div>
@@ -2595,6 +2607,24 @@
     if (!actionTarget) return;
 
     const action = actionTarget.dataset.action;
+    if (action === 'filter-category' || action === 'filter-priority') {
+      const filterKey = action === 'filter-category' ? 'category' : 'priority';
+      const value = actionTarget.dataset.filterValue;
+      if (!value) return;
+      const toggled = state.filters[filterKey] === value ? 'all' : value;
+      state.filters[filterKey] = toggled;
+      if (!['all-tasks', 'my-tasks'].includes(state.activeView)) {
+        switchView('all-tasks');
+      } else {
+        renderApp();
+      }
+      showToast(
+        toggled === 'all' ? `Cleared ${filterKey} filter.` : `Filtered by ${filterKey}: ${toggled}.`,
+        'info'
+      );
+      return;
+    }
+
     const taskId = actionTarget.dataset.taskId;
     if (!taskId) return;
 

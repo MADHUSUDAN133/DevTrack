@@ -2002,6 +2002,22 @@ input[type="search"]::-webkit-search-cancel-button {
   color: var(--text-secondary);
 }
 
+.category-tag.is-interactive,
+.priority-badge.is-interactive {
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), opacity var(--transition-fast);
+}
+
+.category-tag.is-interactive:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.priority-badge.is-interactive:hover {
+  opacity: 0.88;
+}
+
 .priority-badge {
   display: inline-flex;
   align-items: center;
