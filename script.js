@@ -810,6 +810,15 @@
     ];
 
     const urgentCount = urgentItems.length;
+    if (dom.notificationBtn) {
+      const btnLabel =
+        urgentCount > 0
+          ? `Notifications (${stats.overdueTasks.length} overdue, ${stats.dueTodayTasks.length} due today)`
+          : 'Notifications (no urgent deadlines)';
+      dom.notificationBtn.setAttribute('title', btnLabel);
+      dom.notificationBtn.setAttribute('aria-label', btnLabel);
+    }
+
     if (urgentCount > 0) {
       dom.notificationBadge.textContent = urgentCount > 99 ? '99+' : String(urgentCount);
       dom.notificationBadge.hidden = false;
