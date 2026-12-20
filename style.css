@@ -3402,6 +3402,23 @@ input[type="search"]::-webkit-search-cancel-button {
     bottom: 14px;
     max-width: none;
   }
+
+  .filter-search-box {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+
+  .date-presets {
+    flex-wrap: wrap;
+  }
+
+  .date-preset-btn {
+    padding: 3px 9px;
+  }
+
+  .modal-footer {
+    flex-wrap: wrap;
+  }
 }
 
 /* ==========================================================================
