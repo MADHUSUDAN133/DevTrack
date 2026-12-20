@@ -1932,6 +1932,18 @@ input[type="search"]::-webkit-search-cancel-button {
   box-shadow: var(--focus-ring);
 }
 
+.filter-search-box input.has-active-filter,
+.select-control.has-active-filter {
+  border-color: var(--accent-blue-border);
+  background: var(--accent-blue-soft);
+  color: var(--accent-text);
+}
+
+.select-control.has-active-filter option {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
 /* ==========================================================================
    TASK CARDS & KANBAN BOARD
    ========================================================================== */

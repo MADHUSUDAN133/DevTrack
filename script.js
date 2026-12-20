@@ -1406,11 +1406,21 @@
     dom.filterPriority.value = state.filters.priority;
     dom.filterSort.value = state.filters.sort;
 
+    const hasSearchFilter = state.filters.search.trim() !== '';
+    const hasStatusFilter = viewName !== 'completed' && state.filters.status !== 'all';
+    const hasPriorityFilter = state.filters.priority !== 'all';
+    const hasCategoryFilter = state.filters.category !== 'all';
+
+    dom.filterSearchInput.classList.toggle('has-active-filter', hasSearchFilter);
+    dom.filterStatus.classList.toggle('has-active-filter', hasStatusFilter);
+    dom.filterPriority.classList.toggle('has-active-filter', hasPriorityFilter);
+    dom.filterCategory.classList.toggle('has-active-filter', hasCategoryFilter);
+
     let activeFilterCount = 0;
-    if (state.filters.search.trim()) activeFilterCount += 1;
-    if (viewName !== 'completed' && state.filters.status !== 'all') activeFilterCount += 1;
-    if (state.filters.priority !== 'all') activeFilterCount += 1;
-    if (state.filters.category !== 'all') activeFilterCount += 1;
+    if (hasSearchFilter) activeFilterCount += 1;
+    if (hasStatusFilter) activeFilterCount += 1;
+    if (hasPriorityFilter) activeFilterCount += 1;
+    if (hasCategoryFilter) activeFilterCount += 1;
     const resetLabel = dom.resetFiltersBtn.querySelector('span');
     if (resetLabel) {
       resetLabel.textContent = activeFilterCount > 0 ? `Reset (${activeFilterCount})` : 'Reset';
