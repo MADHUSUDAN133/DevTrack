@@ -263,6 +263,7 @@
     dom.taskStatusInput = document.getElementById('task-status');
     dom.taskStartDateInput = document.getElementById('task-start-date');
     dom.taskDueDateInput = document.getElementById('task-due-date');
+    dom.datePresetButtons = document.querySelectorAll('.date-preset-btn[data-due-offset]');
     dom.subtaskNewInput = document.getElementById('subtask-new-input');
     dom.subtaskAddBtn = document.getElementById('subtask-add-btn');
     dom.subtaskEditorList = document.getElementById('subtask-editor-list');
@@ -2264,8 +2265,19 @@
 
     if (dom.subtaskNewInput) dom.subtaskNewInput.value = '';
     renderModalSubtasks();
+    syncDatePresetActiveState();
     dom.taskModal.hidden = false;
     dom.taskTitleInput.focus();
+  }
+
+  function syncDatePresetActiveState() {
+    if (!dom.datePresetButtons || !dom.taskDueDateInput) return;
+    const dueVal = dom.taskDueDateInput.value;
+    const now = new Date();
+    dom.datePresetButtons.forEach((btn) => {
+      const offset = Number(btn.dataset.dueOffset);
+      btn.classList.toggle('is-active', Boolean(dueVal) && dueVal === addDaysToLocalDate(now, offset));
+    });
   }
 
   function closeTaskModal() {
@@ -3123,6 +3135,9 @@
       if (!inputEl) return;
       const onFieldEdit = () => {
         clearFieldError(inputEl, errorEl);
+        if (inputEl === dom.taskDueDateInput) {
+          syncDatePresetActiveState();
+        }
         if (
           inputEl === dom.taskStartDateInput &&
           dom.taskDueDateInput.value &&
@@ -3134,6 +3149,22 @@
       inputEl.addEventListener('input', onFieldEdit);
       inputEl.addEventListener('change', onFieldEdit);
     });
+    if (dom.datePresetButtons) {
+      dom.datePresetButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const offset = Number(btn.dataset.dueOffset);
+          if (!Number.isFinite(offset)) return;
+          const targetDate = addDaysToLocalDate(new Date(), offset);
+          dom.taskDueDateInput.value = targetDate;
+          if (dom.taskStartDateInput.value && dom.taskStartDateInput.value > targetDate) {
+            dom.taskStartDateInput.value = targetDate;
+            clearFieldError(dom.taskStartDateInput, dom.errorTaskStartDate);
+          }
+          clearFieldError(dom.taskDueDateInput, dom.errorTaskDueDate);
+          syncDatePresetActiveState();
+        });
+      });
+    }
     dom.taskModalClose.addEventListener('click', closeTaskModal);
     dom.taskModalCancel.addEventListener('click', closeTaskModal);
     dom.taskModal.addEventListener('click', (event) => {

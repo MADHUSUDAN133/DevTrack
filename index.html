@@ -1051,7 +1051,15 @@
         </div>
 
         <div class="form-group">
-          <label for="task-due-date" class="form-label">Due Date <span class="req">*</span></label>
+          <div class="form-label-row">
+            <label for="task-due-date" class="form-label">Due Date <span class="req">*</span></label>
+            <div class="date-presets" role="group" aria-label="Quick due date presets">
+              <button type="button" class="date-preset-btn" data-due-offset="0">Today</button>
+              <button type="button" class="date-preset-btn" data-due-offset="1">Tomorrow</button>
+              <button type="button" class="date-preset-btn" data-due-offset="3">+3d</button>
+              <button type="button" class="date-preset-btn" data-due-offset="7">+1w</button>
+            </div>
+          </div>
           <input id="task-due-date" type="date" class="form-control" required>
           <p id="error-task-due-date" class="form-error" hidden></p>
         </div>
