@@ -1415,9 +1415,16 @@
     if (resetLabel) {
       resetLabel.textContent = activeFilterCount > 0 ? `Reset (${activeFilterCount})` : 'Reset';
     }
-    dom.resetFiltersBtn.classList.toggle('has-active-filters', activeFilterCount > 0);
+    const hasFiltersApplied = activeFilterCount > 0;
+    dom.resetFiltersBtn.classList.toggle('has-active-filters', hasFiltersApplied);
 
-    if (useKanban && state.tasks.length > 0) {
+    const shouldRenderKanban =
+      useKanban &&
+      state.tasks.length > 0 &&
+      !(hasFiltersApplied && visibleTasks.length === 0) &&
+      !(viewName === 'my-tasks' && scopedTotal === 0);
+
+    if (shouldRenderKanban) {
       dom.tasksEmptyState.hidden = true;
       dom.tasksGrid.hidden = true;
       dom.tasksGrid.innerHTML = '';
@@ -1437,12 +1444,6 @@
     }
 
     dom.tasksGrid.innerHTML = '';
-
-    const hasFiltersApplied =
-      state.filters.search.trim() !== '' ||
-      (viewName !== 'completed' && state.filters.status !== 'all') ||
-      state.filters.priority !== 'all' ||
-      state.filters.category !== 'all';
 
     if (state.tasks.length === 0) {
       renderEmptyState(dom.tasksEmptyState, {
