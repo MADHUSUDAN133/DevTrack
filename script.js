@@ -2505,6 +2505,13 @@
         icon: 'download',
         hint: 'Data',
         run: () => exportTasksJSON()
+      },
+      {
+        id: 'print-report',
+        label: 'Print Workspace Report',
+        icon: 'printer',
+        hint: 'Print',
+        run: () => window.print()
       }
     ];
   }
