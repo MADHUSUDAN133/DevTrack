@@ -20,9 +20,9 @@ A modern, responsive SaaS-style productivity dashboard designed for software dev
   - Visual progress indicators: animated **Overall Completion** bar, interactive SVG **Status Distribution** donut chart, and **Priority Distribution** breakdown.
   - Real-time **Deadline Warning** banner, header **Notification Bell** popover, and task card badges for overdue, due-today, and upcoming (`1–2d`) deadlines.
 - **Complete Task CRUD & Subtasks Management**
-  - Create and edit tasks with Title, Description, Category, Priority (`High`, `Medium`, `Low`), Status (`To Do`, `In Progress`, `Completed`), Start Date, Due Date (with one-click `Today`, `Tomorrow`, `+3d`, and `+1w` presets), and **Subtasks Checklists**.
+  - Create and edit tasks with Title, Description (with live character counters and `Ctrl + Enter` submit), Category, Priority (`High`, `Medium`, `Low`), Status (`To Do`, `In Progress`, `Completed`), Start Date, Due Date (with one-click `Today`, `Tomorrow`, `+3d`, and `+1w` presets), and **Subtasks Checklists**.
   - Interactive checklist progress bars directly on task cards plus clickable category and priority badges to filter the board instantly.
-  - One-click **Duplicate Task** action that clones a task and its subtasks into `To Do`.
+  - One-click **Duplicate Task** action that clones a task into `To Do` with fresh unchecked subtasks.
   - Inline quick status selector directly on every task card.
   - Custom confirmation modal before deleting individual tasks, clearing completed tasks, or wiping all data.
   - Client-side form validation with inline field error messages that clear live as you type.
@@ -38,10 +38,10 @@ A modern, responsive SaaS-style productivity dashboard designed for software dev
 - **Persistent Browser Storage & Backup Import/Export**
   - Automatically saves tasks, focus timer progress, and settings to `localStorage`.
   - Populates 6 realistic developer sample tasks on **first launch only**—deleting tasks preserves an empty workspace across refreshes without re-seeding unexpectedly.
-  - **Export JSON** backups and **Import JSON** files with automatic validation plus **Merge New** or **Replace All** modes.
+  - **Export JSON** backups, **Export CSV** spreadsheets (formula-injection escaped), and **Import JSON** files with automatic validation plus **Merge New** or **Replace All** modes.
 - **Quick Command Palette & Keyboard Shortcuts**
-  - Open the Command Palette (`Ctrl+Shift+P` or the header terminal icon) to jump between views, review urgent deadlines, return to the Overview Page, toggle layouts, switch themes, start the Focus Timer, copy a **Markdown Sprint Summary**, export JSON, or print a workspace report.
-  - Supports `Ctrl+K` or `/` (Search), `Alt+N` (New Task), `Alt+D` (Dark/Light Mode), `Alt+T` (Focus Timer), `Alt+G` (Grid/Board), `Alt+1..5` (Switch Views), `Alt+H` (Toggle Overview Page), `Alt+R` (Reset Filters), and `Esc` (Close active modals/popovers, clear focused search, or blur empty search), with a full shortcuts reference in **Settings**.
+  - Open the Command Palette (`Ctrl+Shift+P` or the header terminal icon) to jump between views, review urgent deadlines, return to the Overview Page, toggle layouts, switch themes, start the Focus Timer, copy a **Markdown Sprint Summary**, export JSON or CSV, reset filters, clear completed tasks, or print a workspace report.
+  - Supports `Ctrl+K` or `/` (Search), `Alt+N` (New Task), `Ctrl+Enter` (Save Task Modal), `Alt+D` (Dark/Light Mode), `Alt+T` (Focus Timer), `Alt+G` (Grid/Board), `Alt+1..5` (Switch Views), `Alt+H` (Toggle Overview Page), `Alt+R` (Reset Filters), and `Esc` (Close active modals/popovers, clear focused search, or blur empty search), with a full shortcuts reference in **Settings**.
 - **Customization, Accessibility & Print Support**
   - Quick **Dark / Light Mode** toggle button in the top header and landing nav plus **Settings** view supporting developer profile editing, workflow alert toggles, and three switchable themes (**Graphite Dark**, **Pitch Black**, and **Paper Light**).
   - Keyboard skip-to-content navigation (`Skip to workspace content`), `:focus-visible` indicators, `prefers-reduced-motion` support, and a clean `@media print` report stylesheet.
@@ -56,6 +56,7 @@ A modern, responsive SaaS-style productivity dashboard designed for software dev
 | `Ctrl + K` / `/` | Focus task title search |
 | `Ctrl + Shift + P` | Open Quick Command Palette |
 | `Alt + N` | Create a new task |
+| `Ctrl + Enter` | Submit the open Add / Edit Task modal |
 | `Alt + D` | Toggle Dark / Light mode |
 | `Alt + T` | Start or pause the Focus Timer |
 | `Alt + G` | Toggle Grid / Kanban Board layout |
