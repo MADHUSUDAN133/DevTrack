@@ -1983,7 +1983,8 @@
     const baseTitle = source.title.endsWith(' (Copy)') ? source.title : `${source.title} (Copy)`;
     const clonedSubtasks = normalizeSubtasks(source.subtasks).map((sub) => ({
       ...sub,
-      id: generateSubtaskId()
+      id: generateSubtaskId(),
+      completed: false
     }));
 
     const duplicated = {
