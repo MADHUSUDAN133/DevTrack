@@ -2619,11 +2619,17 @@
     const items = getFilteredPaletteCommands();
     if (items.length === 0) {
       dom.commandList.innerHTML = '<div class="command-empty">No matching commands found.</div>';
+      if (dom.commandInput) dom.commandInput.removeAttribute('aria-activedescendant');
       return;
     }
 
     if (state.commandSelectedIndex >= items.length) {
       state.commandSelectedIndex = 0;
+    }
+
+    const activeItem = items[state.commandSelectedIndex];
+    if (dom.commandInput && activeItem) {
+      dom.commandInput.setAttribute('aria-activedescendant', `command-opt-${activeItem.id}`);
     }
 
     dom.commandList.innerHTML = items
@@ -2632,6 +2638,7 @@
         return `
           <button
             type="button"
+            id="command-opt-${escapeHTML(cmd.id)}"
             class="command-item ${selectedClass}"
             data-command-id="${escapeHTML(cmd.id)}"
             role="option"
