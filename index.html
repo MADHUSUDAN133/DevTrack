@@ -983,7 +983,10 @@
         <input type="hidden" id="task-id">
 
         <div class="form-group">
-          <label for="task-title" class="form-label">Task Title <span class="req">*</span></label>
+          <div class="form-label-row">
+            <label for="task-title" class="form-label">Task Title <span class="req">*</span></label>
+            <span id="task-title-counter" class="char-counter">0/120</span>
+          </div>
           <input
             id="task-title"
             type="text"
@@ -996,7 +999,10 @@
         </div>
 
         <div class="form-group">
-          <label for="task-description" class="form-label">Description</label>
+          <div class="form-label-row">
+            <label for="task-description" class="form-label">Description</label>
+            <span id="task-desc-counter" class="char-counter">0/600</span>
+          </div>
           <textarea
             id="task-description"
             class="form-control form-textarea"

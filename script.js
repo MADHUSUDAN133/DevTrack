@@ -258,6 +258,8 @@
     dom.taskIdInput = document.getElementById('task-id');
     dom.taskTitleInput = document.getElementById('task-title');
     dom.taskDescInput = document.getElementById('task-description');
+    dom.taskTitleCounter = document.getElementById('task-title-counter');
+    dom.taskDescCounter = document.getElementById('task-desc-counter');
     dom.taskCategoryInput = document.getElementById('task-category');
     dom.taskPriorityInput = document.getElementById('task-priority');
     dom.taskStatusInput = document.getElementById('task-status');
@@ -2267,8 +2269,18 @@
     if (dom.subtaskNewInput) dom.subtaskNewInput.value = '';
     renderModalSubtasks();
     syncDatePresetActiveState();
+    updateCharCounter(dom.taskTitleInput, dom.taskTitleCounter);
+    updateCharCounter(dom.taskDescInput, dom.taskDescCounter);
     dom.taskModal.hidden = false;
     dom.taskTitleInput.focus();
+  }
+
+  function updateCharCounter(inputEl, counterEl) {
+    if (!inputEl || !counterEl) return;
+    const maxLen = Number(inputEl.getAttribute('maxlength')) || 0;
+    const currentLen = inputEl.value.length;
+    counterEl.textContent = maxLen > 0 ? `${currentLen}/${maxLen}` : String(currentLen);
+    counterEl.classList.toggle('is-near-limit', maxLen > 0 && currentLen >= Math.floor(maxLen * 0.9));
   }
 
   function syncDatePresetActiveState() {
@@ -3127,6 +3139,11 @@
 
     // Task Modal Events
     dom.taskForm.addEventListener('submit', handleTaskFormSubmit);
+    if (dom.taskDescInput) {
+      dom.taskDescInput.addEventListener('input', () => {
+        updateCharCounter(dom.taskDescInput, dom.taskDescCounter);
+      });
+    }
     [
       [dom.taskTitleInput, dom.errorTaskTitle],
       [dom.taskStartDateInput, dom.errorTaskStartDate],
@@ -3136,6 +3153,9 @@
       if (!inputEl) return;
       const onFieldEdit = () => {
         clearFieldError(inputEl, errorEl);
+        if (inputEl === dom.taskTitleInput) {
+          updateCharCounter(dom.taskTitleInput, dom.taskTitleCounter);
+        }
         if (inputEl === dom.taskDueDateInput) {
           syncDatePresetActiveState();
         }
