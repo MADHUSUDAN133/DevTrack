@@ -2573,6 +2573,31 @@
         run: () => exportTasksJSON()
       },
       {
+        id: 'export-csv',
+        label: 'Export Tasks Spreadsheet (CSV)',
+        icon: 'file-text',
+        hint: 'Data',
+        run: () => exportTasksCSV()
+      },
+      {
+        id: 'reset-filters',
+        label: 'Reset Search & Active Filters',
+        icon: 'rotate-ccw',
+        hint: 'Filter',
+        run: () => resetFilters()
+      },
+      ...(state.tasks.some((t) => t.status === 'Completed')
+        ? [
+            {
+              id: 'clear-completed',
+              label: 'Clear Completed Tasks',
+              icon: 'trash-2',
+              hint: 'Cleanup',
+              run: () => promptClearCompleted()
+            }
+          ]
+        : []),
+      {
         id: 'print-report',
         label: 'Print Workspace Report',
         icon: 'printer',
@@ -2777,6 +2802,18 @@
     } else if (action === 'restore-sample') {
       restoreSampleTasks();
     }
+  }
+
+  function promptClearCompleted() {
+    const completedCount = state.tasks.filter((t) => t.status === 'Completed').length;
+    if (completedCount === 0) return;
+    openConfirmDialog({
+      title: 'Clear Completed Tasks?',
+      message: `Remove all ${completedCount} completed task${completedCount === 1 ? '' : 's'} from your workspace?`,
+      confirmLabel: 'Clear Completed',
+      variant: 'danger',
+      onConfirm: clearCompletedTasks
+    });
   }
 
   function reviewUrgentDeadlines() {
@@ -3036,17 +3073,7 @@
     });
     dom.resetFiltersBtn.addEventListener('click', resetFilters);
 
-    dom.clearCompletedBtn.addEventListener('click', () => {
-      const completedCount = state.tasks.filter((t) => t.status === 'Completed').length;
-      if (completedCount === 0) return;
-      openConfirmDialog({
-        title: 'Clear Completed Tasks?',
-        message: `Remove all ${completedCount} completed task${completedCount === 1 ? '' : 's'} from your workspace?`,
-        confirmLabel: 'Clear Completed',
-        variant: 'danger',
-        onConfirm: clearCompletedTasks
-      });
-    });
+    dom.clearCompletedBtn.addEventListener('click', promptClearCompleted);
 
     // Settings Form & Controls
     dom.settingsProfileForm.addEventListener('submit', (event) => {
