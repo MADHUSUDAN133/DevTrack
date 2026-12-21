@@ -244,6 +244,7 @@
     dom.settingDefaultSort = document.getElementById('setting-default-sort');
     dom.settingsStorageSummary = document.getElementById('settings-storage-summary');
     dom.exportTasksBtn = document.getElementById('export-tasks-btn');
+    dom.exportCsvBtn = document.getElementById('export-csv-btn');
     dom.importTasksBtn = document.getElementById('import-tasks-btn');
     dom.importFileInput = document.getElementById('import-file-input');
     dom.restoreSampleBtn = document.getElementById('restore-sample-btn');
@@ -2058,18 +2059,58 @@
     showToast('6 sample developer tasks loaded.', 'success');
   }
 
-  function exportTasksJSON() {
-    const payload = JSON.stringify(state.tasks, null, 2);
-    const blob = new Blob([payload], { type: 'application/json' });
+  function downloadTextFile(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `devtrack-tasks-${getLocalDateString()}.json`;
+    link.download = filename;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+  }
+
+  function escapeCSVCell(value) {
+    let text = String(value == null ? '' : value);
+    if (/^[=+\-@\t\r]/.test(text)) {
+      text = `'${text}`;
+    }
+    return `"${text.replace(/"/g, '""')}"`;
+  }
+
+  function exportTasksJSON() {
+    const payload = JSON.stringify(state.tasks, null, 2);
+    downloadTextFile(`devtrack-tasks-${getLocalDateString()}.json`, payload, 'application/json');
     showToast('Tasks exported as JSON.', 'success');
+  }
+
+  function exportTasksCSV() {
+    if (state.tasks.length === 0) {
+      showToast('There are no tasks to export.', 'info');
+      return;
+    }
+    const headers = ['Title', 'Description', 'Category', 'Priority', 'Status', 'Start Date', 'Due Date', 'Subtasks Done', 'Subtasks Total'];
+    const rows = state.tasks.map((task) => {
+      const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
+      const doneCount = subtasks.filter((sub) => sub.completed).length;
+      return [
+        task.title,
+        task.description,
+        task.category,
+        task.priority,
+        task.status,
+        task.startDate || '',
+        task.dueDate || '',
+        doneCount,
+        subtasks.length
+      ]
+        .map(escapeCSVCell)
+        .join(',');
+    });
+    const csv = [headers.map(escapeCSVCell).join(','), ...rows].join('\r\n');
+    downloadTextFile(`devtrack-tasks-${getLocalDateString()}.csv`, csv, 'text/csv;charset=utf-8');
+    showToast('Tasks exported as CSV.', 'success');
   }
 
   function openImportModal(importedTasks) {
@@ -3065,6 +3106,9 @@
     });
 
     dom.exportTasksBtn.addEventListener('click', exportTasksJSON);
+    if (dom.exportCsvBtn) {
+      dom.exportCsvBtn.addEventListener('click', exportTasksCSV);
+    }
     dom.importTasksBtn.addEventListener('click', () => dom.importFileInput.click());
     dom.importFileInput.addEventListener('change', handleImportFileSelected);
 
