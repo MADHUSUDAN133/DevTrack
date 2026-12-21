@@ -3082,7 +3082,8 @@ input[type="search"]::-webkit-search-cancel-button {
 .command-item:hover,
 .command-item.is-selected {
   background: var(--bg-surface-elevated);
-  border-color: var(--border-subtle);
+  border-color: var(--accent-blue-border);
+  box-shadow: inset 2px 0 0 var(--accent-blue);
   color: var(--text-primary);
 }
 
