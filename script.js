@@ -3210,6 +3210,16 @@
 
     // Task Modal Events
     dom.taskForm.addEventListener('submit', handleTaskFormSubmit);
+    dom.taskForm.addEventListener('keydown', (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+        event.preventDefault();
+        if (typeof dom.taskForm.requestSubmit === 'function') {
+          dom.taskForm.requestSubmit();
+        } else {
+          dom.taskForm.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+        }
+      }
+    });
     if (dom.taskDescInput) {
       dom.taskDescInput.addEventListener('input', () => {
         updateCharCounter(dom.taskDescInput, dom.taskDescCounter);
